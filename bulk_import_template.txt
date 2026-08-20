@@ -1,0 +1,25 @@
+Pressure Pipe 3", 270.00, 50
+Pipe 3", 75.00, 100
+Bend 3", 10.00, 25
+45° Bend 3", 10.00, 30
+Tee 3", 14.00, 20
+Swerve Tee 3", 16.00, 15
+Slow Bend 3", 18.00, 12
+End Cup 3", 6.00, 40
+Clean Out 3", 14.00, 8
+Y Tee 3", 20.00, 10
+Reducer 3/2", 8.00, 35
+Reducer 3/4" to 1/2", 2.00, 60
+Reducer 1" to 3/4", 4.00, 45
+Air Valve PVC 1", 15.00, 5
+
+Format: Product Name, Price, Quantity
+- Product Name: Descriptive name for the item
+- Price: Unit selling price in GH₵
+- Quantity: Initial stock quantity (optional, defaults to 0)
+
+Examples:
+- With quantity: Pressure Pipe 3", 270.00, 50
+- Without quantity: Pressure Pipe 3", 270.00
+
+Note: Quantity is optional. If not provided, product will be created with 0 stock.

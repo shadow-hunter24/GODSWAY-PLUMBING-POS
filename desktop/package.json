@@ -1,0 +1,75 @@
+{
+  "name": "gods-way-stock-manager",
+  "version": "0.1.0",
+  "description": "God's Way Building & Plumbing Ltd - Stock Management System",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test-desktop-app.js",
+    "precheck": "node pre-build-check.js",
+    "dist": "electron-builder",
+    "build": "electron-builder --win",
+    "build-installer": "npm run precheck && electron-builder --win nsis",
+    "build-portable": "npm run precheck && electron-builder --win portable",
+    "build-all": "npm run precheck && electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.godsway.stockmanager",
+    "productName": "God's Way Stock Manager",
+    "directories": {
+      "output": "dist"
+    },
+    "extraResources": [
+      { "from": "php", "to": "php" },
+      { "from": "..", "to": "app", "filter": [
+        "api/**",
+        "index.html",
+        "src/**",
+        "config.php",
+        "sql/**",
+        "assets/**",
+        "data/**"
+      ] }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "company-icon.ico",
+      "publisherName": "God's Way Building & Plumbing Ltd"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "God's Way Stock Manager",
+      "uninstallDisplayName": "God's Way Stock Manager",
+      "license": null,
+      "installerIcon": "company-icon.ico",
+      "uninstallerIcon": "company-icon.ico",
+      "installerHeaderIcon": "company-icon.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "company-icon.ico",
+      "node_modules/**/*"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.1"
+  }
+}

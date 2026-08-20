@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>God's Way Stock Manager - Loading</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        .logo img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+        }
+        
+        .logo-fallback {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .status {
+            font-size: 14px;
+            opacity: 0.8;
+            text-align: center;
+            min-height: 20px;
+        }
+        
+        .version {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .fade-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">
+        <img src="../assets/logo.jpeg" alt="Logo" 
+             onload="console.log('Logo loaded')"
+             onerror="this.style.display='none'; document.querySelector('.logo-fallback').style.display='block';">
+        <div class="logo-fallback" style="display: none;">
+            GOD'S<br>WAY<br><small>BUILDING &<br>PLUMBING</small>
+        </div>
+    </div>
+    
+    <div class="title">God's Way Building & Plumbing Ltd</div>
+    <div class="subtitle">Stock Management System</div>
+    
+    <div class="loading">
+        <div class="spinner"></div>
+        <div class="status" id="status">Starting application...</div>
+    </div>
+    
+    <div class="version">v0.1.0</div>
+    
+    <script>
+        const statusMessages = [
+            'Starting application...',
+            'Initializing PHP server...',
+            'Loading database...',
+            'Preparing user interface...',
+            'Almost ready...'
+        ];
+        
+        let currentMessage = 0;
+        const statusElement = document.getElementById('status');
+        
+        function updateStatus() {
+            if (currentMessage < statusMessages.length) {
+                statusElement.textContent = statusMessages[currentMessage];
+                currentMessage++;
+                setTimeout(updateStatus, 1000);
+            } else {
+                statusElement.textContent = 'Ready!';
+                setTimeout(() => {
+                    document.body.classList.add('fade-out');
+                }, 500);
+            }
+        }
+        
+        // Start status updates
+        setTimeout(updateStatus, 500);
+        
+        // Auto-close after 6 seconds
+        setTimeout(() => {
+            console.log('Splash auto-closing after timeout');
+            // The main process will handle closing the splash window automatically
+        }, 6000);
+    </script>
+</body>
+</html>
