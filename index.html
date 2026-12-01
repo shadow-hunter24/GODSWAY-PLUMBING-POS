@@ -442,6 +442,10 @@
               <i class="bi bi-clock-history"></i>
               Receipt History
             </a>
+            <a class="nav-link" href="#" data-section="estimates">
+              <i class="bi bi-file-earmark-text"></i>
+              Estimates
+            </a>
             <a class="nav-link admin-only hidden" href="#" data-section="products">
               <i class="bi bi-box"></i>
               Product Management
@@ -1278,6 +1282,53 @@
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Estimates (Quotations) Section -->
+          <div id="section-estimates" class="content-section hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h2><i class="bi bi-file-earmark-text"></i> Estimates (Quotations)</h2>
+              <div>
+                <input type="text" class="form-control d-inline-block" style="width: 220px;" id="estimate-search" placeholder="Search number or customer..." oninput="renderEstimatesTable()">
+                <button class="btn btn-outline-primary ms-2" onclick="loadEstimates()">
+                  <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="bi bi-phone"></i>
+              Estimates can be created from the shop counter or from a mobile phone via
+              <strong>/mobile/estimate.html</strong> (Tailscale) — both use the same data.
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead class="table-dark">
+                      <tr>
+                        <th>Estimate #</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Created By</th>
+                        <th>Date</th>
+                        <th class="no-print">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="estimates-table">
+                      <!-- Estimates will be populated here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Estimate Detail Panel -->
+            <div class="card mt-3 hidden" id="estimate-detail">
+              <!-- Estimate detail will be loaded here -->
             </div>
           </div>
 
@@ -2240,6 +2291,9 @@ Tee 3&quot;, 14.00, 20"></textarea>
           break;
         case 'receipt-history':
           loadReceiptHistory();
+          break;
+        case 'estimates':
+          loadEstimates();
           break;
         case 'users':
           loadUsers();
@@ -3756,6 +3810,258 @@ Tee 3&quot;, 14.00, 20"></textarea>
       updateReceiptDisplay();
     }
 
+    // ===== Estimates (Quotations) =====
+
+    function escapeHtml(text) {
+      return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadEstimates() {
+      try {
+        const data = await apiCall('api/estimates.php');
+        window.allEstimates = data.items || [];
+        renderEstimatesTable();
+      } catch (error) {
+        console.error('Failed to load estimates:', error);
+        alert('Failed to load estimates: ' + error.message);
+      }
+    }
+
+    function renderEstimatesTable() {
+      const tbody = document.getElementById('estimates-table');
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const search = (document.getElementById('estimate-search').value || '').toLowerCase().trim();
+      const estimates = (window.allEstimates || []).filter(est =>
+        !search ||
+        (est.estimate_number || '').toLowerCase().includes(search) ||
+        (est.customer_name || '').toLowerCase().includes(search)
+      );
+
+      if (estimates.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox" style="font-size: 2rem;"></i><br>
+              No estimates found
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = estimates.map(est => `
+        <tr>
+          <td><strong>${escapeHtml(est.estimate_number)}</strong></td>
+          <td>${escapeHtml(est.customer_name || 'N/A')}</td>
+          <td><strong>${formatCurrency(est.total)}</strong></td>
+          <td>
+            <span class="badge ${est.status === 'printed' ? 'bg-success' : 'bg-secondary'}">
+              ${escapeHtml(est.status)}
+            </span>
+          </td>
+          <td><span class="badge bg-info">${escapeHtml(est.created_by_username || 'Unknown')}</span></td>
+          <td>${formatDate(est.created_at)}</td>
+          <td class="no-print">
+            <button class="btn btn-sm btn-info me-1" onclick="viewEstimate(${est.id})" title="View Estimate">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn btn-sm btn-primary me-1" onclick="printEstimate(${est.id})" title="Print Quotation">
+              <i class="bi bi-printer"></i>
+            </button>
+            ${isAdmin ? `
+              <button class="btn btn-sm btn-danger" onclick="deleteEstimate(${est.id}, '${escapeHtml(est.estimate_number)}')" title="Delete Estimate">
+                <i class="bi bi-trash"></i>
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function viewEstimate(id) {
+      try {
+        const est = await apiCall(`api/estimates.php?id=${id}`);
+        const detail = document.getElementById('estimate-detail');
+        const itemsHtml = (est.items || []).map(item => `
+          <tr>
+            <td>${escapeHtml(item.product_name || 'Unknown item')}</td>
+            <td>${item.sku ? escapeHtml(item.sku) : '-'}</td>
+            <td>${item.quantity}</td>
+            <td>${formatCurrency(item.unit_price)}</td>
+            <td>${formatCurrency(item.total_price)}</td>
+          </tr>
+        `).join('');
+
+        detail.innerHTML = `
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="bi bi-file-earmark-text"></i> ${escapeHtml(est.estimate_number)}</h6>
+            <button class="btn-close" onclick="document.getElementById('estimate-detail').classList.add('hidden')"></button>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <strong>Customer:</strong> ${escapeHtml(est.customer_name || 'N/A')}<br>
+                <strong>Phone:</strong> ${escapeHtml(est.customer_phone || 'N/A')}
+              </div>
+              <div class="col-md-6 text-md-end">
+                <strong>Date:</strong> ${formatDate(est.created_at)}<br>
+                <strong>Status:</strong> <span class="badge ${est.status === 'printed' ? 'bg-success' : 'bg-secondary'}">${escapeHtml(est.status)}</span>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead>
+                  <tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+                </thead>
+                <tbody>${itemsHtml}</tbody>
+                <tfoot>
+                  <tr><th colspan="4" class="text-end">Subtotal</th><th>${formatCurrency(est.subtotal)}</th></tr>
+                  <tr><th colspan="4" class="text-end">Total</th><th>${formatCurrency(est.total)}</th></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        `;
+        detail.classList.remove('hidden');
+      } catch (error) {
+        console.error('Failed to load estimate:', error);
+        alert('Failed to load estimate: ' + error.message);
+      }
+    }
+
+    async function deleteEstimate(id, estimateNumber) {
+      if (!currentUser || currentUser.role !== 'admin') {
+        alert('Only administrators can delete estimates');
+        return;
+      }
+      if (!confirm(`Delete estimate ${estimateNumber}? This cannot be undone.`)) {
+        return;
+      }
+      try {
+        await apiCall(`api/estimates.php?id=${id}`, { method: 'DELETE' });
+        loadEstimates();
+        document.getElementById('estimate-detail').classList.add('hidden');
+        alert('Estimate deleted successfully!');
+      } catch (error) {
+        console.error('Failed to delete estimate:', error);
+        alert('Failed to delete estimate: ' + error.message);
+      }
+    }
+
+    async function printEstimate(id) {
+      let est;
+      try {
+        est = await apiCall(`api/estimates.php?id=${id}`);
+      } catch (error) {
+        console.error('Failed to load estimate for print:', error);
+        alert('Failed to load estimate: ' + error.message);
+        return;
+      }
+
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        alert('Error: Could not open print window. Please allow popups for this app.');
+        return;
+      }
+
+      const rowsHtml = (est.items || []).map(item => `
+        <tr>
+          <td>${escapeHtml(item.product_name || 'Unknown item')}</td>
+          <td>${item.sku ? escapeHtml(item.sku) : '-'}</td>
+          <td class="text-center">${item.quantity}</td>
+          <td class="text-end">${formatCurrency(item.unit_price)}</td>
+          <td class="text-end">${formatCurrency(item.total_price)}</td>
+        </tr>
+      `).join('');
+
+      printWindow.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Quotation ${escapeHtml(est.estimate_number)}</title>
+  <style>
+    @page { margin: 15mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; }
+    .company-header { text-align: center; margin-bottom: 20px; }
+    .company-header h2 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+    .company-header p { margin: 2px 0; font-size: 11px; }
+    .doc-title { text-align: center; font-size: 16px; font-weight: bold; margin: 15px 0; letter-spacing: 3px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 6px 0; }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 15px; }
+    table.items { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.items th, table.items td { border: 1px solid #000; padding: 6px 8px; }
+    table.items th { background: #eee; }
+    .text-end { text-align: right; }
+    .text-center { text-align: center; }
+    .totals { margin-top: 15px; width: 40%; margin-left: 60%; font-size: 12px; }
+    .totals td { padding: 3px 6px; }
+    .totals .grand td { font-weight: bold; border-top: 1px solid #000; }
+    .footer-note { margin-top: 30px; font-size: 11px; text-align: center; border-top: 1px solid #000; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="company-header">
+    <h2>${escapeHtml(COMPANY_INFO.name)}</h2>
+    <p>${escapeHtml(COMPANY_INFO.subtitle)}</p>
+    <p>${escapeHtml(COMPANY_INFO.location)}</p>
+    <p>${escapeHtml(COMPANY_INFO.phone)}</p>
+  </div>
+
+  <div class="doc-title">QUOTATION / ESTIMATE</div>
+
+  <div class="meta">
+    <div>
+      <strong>Estimate No:</strong> ${escapeHtml(est.estimate_number)}<br>
+      <strong>Date:</strong> ${formatDate(est.created_at)}
+    </div>
+    <div>
+      <strong>Customer:</strong> ${escapeHtml(est.customer_name || 'N/A')}<br>
+      ${est.customer_phone ? '<strong>Phone:</strong> ' + escapeHtml(est.customer_phone) : ''}
+    </div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr><th>Product / Item</th><th>SKU</th><th>Qty</th><th class="text-end">Unit Price (GH₵)</th><th class="text-end">Total (GH₵)</th></tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td class="text-end">Subtotal</td><td class="text-end">${formatCurrency(est.subtotal)}</td></tr>
+    <tr class="grand"><td class="text-end">TOTAL</td><td class="text-end">${formatCurrency(est.total)}</td></tr>
+  </table>
+
+  <div class="footer-note">
+    Prices valid for 7 days from the date of this quotation. Goods sold as inspected. Thank you for choosing us.
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() {
+        window.print();
+        setTimeout(function() { window.close(); }, 1000);
+      }, 500);
+    };
+  <\/script>
+</body>
+</html>`);
+      printWindow.document.close();
+
+      // Mark the estimate as printed and refresh the list
+      try {
+        await apiCall(`api/estimates.php?id=${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: 'printed' })
+        });
+        loadEstimates();
+      } catch (error) {
+        console.error('Failed to mark estimate printed:', error);
+      }
+    }
+
     async function loadReceiptHistory() {
       try {
         const data = await apiCall('api/receipts.php');
@@ -5177,6 +5483,7 @@ Tee 3&quot;, 14.00, 20"></textarea>
         console.log('Receipt items:', receiptItems);
         
         try {
+          // NOTE: future extension - convert an accepted estimate (api/estimates.php?id=N) into this receipt by prefilling receiptItems; intentionally not built in this pass.
           const result = await apiCall('api/receipts.php', {
             method: 'POST',
             body: JSON.stringify(receiptData)

@@ -126,6 +126,37 @@ function ensure_sqlite_initialized(PDO $pdo, string $dbFile): void {
         // Column already exists, ignore
     }
 
+    // Estimates (quotations) - created from a scanned/pasted list, no stock deduction
+    $pdo->exec('CREATE TABLE IF NOT EXISTS estimates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        estimate_number TEXT NOT NULL UNIQUE,
+        customer_name TEXT,
+        customer_phone TEXT,
+        subtotal REAL NOT NULL DEFAULT 0.0,
+        total REAL NOT NULL DEFAULT 0.0,
+        status TEXT NOT NULL DEFAULT \'draft\',
+        created_by INTEGER,
+        created_by_username TEXT,
+        source TEXT NOT NULL DEFAULT \'desktop\',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )');
+
+    $pdo->exec('CREATE TABLE IF NOT EXISTS estimate_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        estimate_id INTEGER NOT NULL,
+        product_id INTEGER,
+        product_name TEXT,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        unit_price REAL NOT NULL DEFAULT 0.0,
+        total_price REAL NOT NULL DEFAULT 0.0,
+        note TEXT,
+        FOREIGN KEY(estimate_id) REFERENCES estimates(id) ON UPDATE CASCADE ON DELETE CASCADE,
+        FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE SET NULL
+    )');
+
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_estimate_items_estimate_id ON estimate_items(estimate_id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_estimates_created_at ON estimates(created_at)');
+
     // Users
     $pdo->exec('CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

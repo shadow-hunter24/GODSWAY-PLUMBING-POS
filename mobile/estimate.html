@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Estimate - God's Way Stock Manager</title>
+<link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../assets/css/bootstrap-icons.css">
+<style>
+  body { background: #f5f6f8; padding-bottom: 2rem; }
+  .app-header { background: #198754; color: #fff; padding: 0.75rem 1rem; }
+  .app-header h1 { font-size: 1.15rem; margin: 0; }
+  .card { margin-bottom: 1rem; }
+  .line-row { border-bottom: 1px solid #e9ecef; padding: 0.6rem 0; }
+  .line-row:last-child { border-bottom: 0; }
+  .line-raw { font-size: 0.78rem; color: #6c757d; word-break: break-word; }
+  .qty-input, .price-input, .name-input { max-width: 100%; }
+  .unmatched-badge { font-size: 0.72rem; }
+  .total-bar { font-size: 1.05rem; }
+  #recent-list .estimate-row { cursor: pointer; }
+  .estimate-detail { background: #fff; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 0.75rem; }
+  #login-card { margin-top: 3rem; }
+  #login-status { min-height: 1.5rem; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app-header d-flex justify-content-between align-items-center">
+  <h1><i class="bi bi-file-earmark-text"></i> Quick Estimate</h1>
+  <div class="text-end">
+    <span id="current-user" class="d-block" style="font-size:0.8rem"></span>
+    <button id="logout-btn" class="btn btn-sm btn-outline-light mt-1 hidden">Log out</button>
+  </div>
+</div>
+
+<!-- Login gate -->
+<div id="login-card" class="container" style="max-width: 26rem;">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Sign in</h5>
+      <p class="text-muted small">Use your desktop account credentials.</p>
+      <div class="mb-3">
+        <label for="login-username" class="form-label">Username</label>
+        <input id="login-username" class="form-control" autocomplete="username" autocapitalize="off">
+      </div>
+      <div class="mb-3">
+        <label for="login-password" class="form-label">Password</label>
+        <input id="login-password" type="password" class="form-control" autocomplete="current-password">
+      </div>
+      <div id="login-status" class="text-danger small mb-2"></div>
+      <button id="login-btn" class="btn btn-success w-100">Log in</button>
+    </div>
+  </div>
+</div>
+
+<!-- Estimate app -->
+<div id="app" class="container hidden" style="max-width: 42rem;">
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <label for="list-input" class="form-label fw-bold">Paste the scanned or typed item list here</label>
+      <textarea id="list-input" class="form-control" rows="8" placeholder="e.g.&#10;2 x PPR pipe 20mm&#10;PVC elbow 90 degrees"></textarea>
+      <div id="parse-status" class="text-danger small mt-1" style="min-height:1.2rem"></div>
+      <button id="match-btn" class="btn btn-success w-100 mt-2"><i class="bi bi-search"></i> Match items</button>
+    </div>
+  </div>
+
+  <div id="review-card" class="card shadow-sm hidden">
+    <div class="card-body">
+      <h6 class="card-title">Review items</h6>
+      <div id="review-list"></div>
+      <div class="total-bar d-flex justify-content-between border-top pt-2 mt-2">
+        <span class="fw-bold">Total</span>
+        <span id="running-total" class="fw-bold">GH₵ 0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h6 class="card-title">Customer</h6>
+      <div class="mb-2">
+        <label for="customer-name" class="form-label">Name <span class="text-danger">*</span></label>
+        <input id="customer-name" class="form-control">
+      </div>
+      <div>
+        <label for="customer-phone" class="form-label">Phone</label>
+        <input id="customer-phone" class="form-control" inputmode="tel" autocomplete="tel">
+      </div>
+      <div id="save-status" class="small mt-2" style="min-height:1.2rem"></div>
+      <button id="save-btn" class="btn btn-primary w-100 mt-2"><i class="bi bi-save"></i> Save estimate</button>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h6 class="card-title">Recent estimates</h6>
+      <div id="recent-list"><div class="text-muted small">Loading…</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = '../api/estimates.php';
+  var lines = [];   // parsed lines under review
+  var recentExpanded = null;
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+
+  function money(n) {
+    return 'GH\u20B5 ' + (Number(n) || 0).toFixed(2);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function apiFetch(url, options) {
+    return fetch(url, options).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data.error || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  // ---------- login gate ----------
+  function showLogin(msg) {
+    $('app').classList.add('hidden');
+    $('login-card').classList.remove('hidden');
+    $('logout-btn').classList.add('hidden');
+    if (msg) $('login-status').textContent = msg;
+  }
+
+  function showApp(user) {
+    $('login-card').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('logout-btn').classList.remove('hidden');
+    $('current-user').textContent = user.username + ' (' + user.role + ')';
+    loadRecent();
+  }
+
+  function checkAuth() {
+    fetch('../api/me.php').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.authenticated) showApp(d); else showLogin();
+    }).catch(function () { showLogin(); });
+  }
+
+  $('login-btn').addEventListener('click', function () {
+    $('login-status').textContent = '';
+    var username = $('login-username').value.trim();
+    var password = $('login-password').value;
+    if (!username || !password) { $('login-status').textContent = 'Enter username and password'; return; }
+    apiFetch('../api/login.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password })
+    }).then(function (d) {
+      if (d.ok) checkAuth();
+    }).catch(function (e) {
+      $('login-status').textContent = e.message || 'Login failed';
+    });
+  });
+
+  $('logout-btn').addEventListener('click', function () {
+    fetch('../api/logout.php').then(function () {
+      lines = [];
+      location.reload();
+    });
+  });
+
+  // ---------- match flow ----------
+  $('match-btn').addEventListener('click', function () {
+    var text = $('list-input').value;
+    if (!text.trim()) { $('parse-status').textContent = 'Paste or type a list first.'; return; }
+    $('parse-status').textContent = '';
+    $('match-btn').disabled = true;
+    apiFetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'parse', text: text })
+    }).then(function (d) {
+      $('match-btn').disabled = false;
+      lines = d.lines || [];
+      renderReview();
+    }).catch(function (e) {
+      $('match-btn').disabled = false;
+      $('parse-status').textContent = e.message || 'Matching failed';
+    });
+  });
+
+  function renderReview() {
+    var host = $('review-list');
+    host.innerHTML = '';
+    if (lines.length === 0) {
+      $('review-card').classList.add('hidden');
+      updateTotal();
+      return;
+    }
+    $('review-card').classList.remove('hidden');
+    lines.forEach(function (line, i) {
+      var row = document.createElement('div');
+      row.className = 'line-row';
+      if (line.match) {
+        var m = line.match;
+        row.innerHTML =
+          '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
+          ' <span class="badge text-bg-success-subtle text-success border border-success-subtle">' + Math.round(line.confidence || 0) + '%</span></div>' +
+          '<div class="row g-2 align-items-end">' +
+          '<div class="col-12"><div class="fw-semibold">' + esc(m.name) + '</div>' +
+          '<div class="text-muted small">SKU: ' + esc(m.sku) + '</div></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Qty</label>' +
+          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control qty-input"></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Unit price</label>' +
+          '<input type="number" min="0" step="0.01" value="' + Number(m.unit_price || 0) + '" data-price="' + i + '" class="form-control price-input"></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Line total</label>' +
+          '<div class="form-control-plaintext text-end" data-linetotal="' + i + '">' + money((line.qty || 1) * (m.unit_price || 0)) + '</div></div>' +
+          '</div>';
+      } else {
+        row.innerHTML =
+          '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
+          ' <span class="badge text-bg-warning unmatched-badge"><i class="bi bi-exclamation-triangle"></i> not matched</span></div>' +
+          '<div class="row g-2 align-items-end">' +
+          '<div class="col-12"><label class="form-label small mb-0">Item name</label>' +
+          '<input type="text" value="' + esc(line.raw) + '" data-name="' + i + '" class="form-control name-input"></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Qty</label>' +
+          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control qty-input"></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Price</label>' +
+          '<input type="number" min="0" step="0.01" value="0" data-price="' + i + '" class="form-control price-input"></div>' +
+          '<div class="col-4"><label class="form-label small mb-0">Line total</label>' +
+          '<div class="form-control-plaintext text-end" data-linetotal="' + i + '">GH\u20B5 0.00</div></div>' +
+          '</div>';
+      }
+      host.appendChild(row);
+    });
+
+    host.querySelectorAll('input[data-qty]').forEach(function (inp) {
+      inp.addEventListener('input', updateTotal);
+    });
+    host.querySelectorAll('input[data-price]').forEach(function (inp) {
+      inp.addEventListener('input', updateTotal);
+    });
+    updateTotal();
+  }
+
+  function updateTotal() {
+    var total = 0;
+    lines.forEach(function (line, i) {
+      var qtyEl = document.querySelector('input[data-qty="' + i + '"]');
+      var priceEl = document.querySelector('input[data-price="' + i + '"]');
+      var qty = qtyEl ? Math.max(1, parseInt(qtyEl.value, 10) || 1) : (line.qty || 1);
+      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0) : (line.match ? line.match.unit_price : 0);
+      var lt = qty * price;
+      total += lt;
+      var ltEl = document.querySelector('[data-linetotal="' + i + '"]');
+      if (ltEl) ltEl.textContent = money(lt);
+    });
+    $('running-total').textContent = money(total);
+  }
+
+  // ---------- save ----------
+  $('save-btn').addEventListener('click', function () {
+    var name = $('customer-name').value.trim();
+    var status = $('save-status');
+    status.className = 'small mt-2 text-danger';
+    if (!name) { status.textContent = 'Customer name is required.'; return; }
+    if (lines.length === 0) { status.textContent = 'Match a list first.'; return; }
+
+    var items = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var qtyEl = document.querySelector('input[data-qty="' + i + '"]');
+      var priceEl = document.querySelector('input[data-price="' + i + '"]');
+      var qty = qtyEl ? Math.max(1, parseInt(qtyEl.value, 10) || 1) : (line.qty || 1);
+      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0) : (line.match ? line.match.unit_price : 0);
+      if (line.match) {
+        items.push({
+          product_id: line.match.id,
+          product_name: line.match.name,
+          quantity: qty,
+          unit_price: price
+        });
+      } else {
+        var nameEl = document.querySelector('input[data-name="' + i + '"]');
+        var freeName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : line.raw;
+        items.push({
+          product_name: freeName,
+          quantity: qty,
+          unit_price: price,
+          note: 'unmatched: ' + line.raw
+        });
+      }
+    }
+
+    $('save-btn').disabled = true;
+    apiFetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer_name: name,
+        customer_phone: $('customer-phone').value.trim(),
+        source: 'mobile',
+        items: items
+      })
+    }).then(function (d) {
+      $('save-btn').disabled = false;
+      status.className = 'small mt-2 text-success';
+      status.textContent = 'Saved ' + d.estimate_number + ' - ' + money(d.total);
+      $('list-input').value = '';
+      lines = [];
+      renderReview();
+      $('customer-name').value = '';
+      $('customer-phone').value = '';
+      loadRecent();
+    }).catch(function (e) {
+      $('save-btn').disabled = false;
+      status.textContent = e.message || 'Save failed';
+    });
+  });
+
+  // ---------- recent estimates ----------
+  function loadRecent() {
+    apiFetch(API).then(function (d) {
+      var host = $('recent-list');
+      host.innerHTML = '';
+      var list = (d.items || []).slice(0, 10);
+      if (list.length === 0) {
+        host.innerHTML = '<div class="text-muted small">No estimates yet.</div>';
+        return;
+      }
+      list.forEach(function (est) {
+        var row = document.createElement('div');
+        row.className = 'estimate-row border rounded p-2 mb-2';
+        row.innerHTML =
+          '<div class="d-flex justify-content-between"><strong>' + esc(est.estimate_number) + '</strong>' +
+          '<span>' + money(est.total) + '</span></div>' +
+          '<div class="d-flex justify-content-between text-muted small">' +
+          '<span>' + esc(est.customer_name || '-') + '</span>' +
+          '<span class="badge text-bg-' + (est.status === 'printed' ? 'secondary' : 'success') + '">' + esc(est.status) + '</span>' +
+          '</div>' +
+          '<div class="text-muted small">' + esc((est.created_at || '').replace('T', ' ').substring(0, 16)) + '</div>';
+        row.addEventListener('click', function () {
+          if (recentExpanded === est.id) {
+            recentExpanded = null;
+            loadRecent();
+            return;
+          }
+          recentExpanded = est.id;
+          var detailEl = document.createElement('div');
+          detailEl.className = 'estimate-detail mt-2 small';
+          detailEl.textContent = 'Loading…';
+          row.appendChild(detailEl);
+          apiFetch(API + '?id=' + encodeURIComponent(est.id)).then(function (full) {
+            var html = '<div class="fw-semibold mb-1">' + esc(full.estimate_number) + ' - ' + esc(full.customer_name || '-') +
+              (full.customer_phone ? ' (' + esc(full.customer_phone) + ')' : '') + '</div>';
+            html += '<table class="table table-sm mb-1"><tbody>';
+            (full.items || []).forEach(function (it) {
+              html += '<tr><td>' + esc(it.product_name || '(no name)') +
+                (it.sku ? ' <span class="text-muted">[' + esc(it.sku) + ']</span>' : '') + '</td>' +
+                '<td class="text-end">' + it.quantity + ' x ' + money(it.unit_price) + '</td>' +
+                '<td class="text-end">' + money(it.total_price) + '</td></tr>';
+            });
+            html += '</tbody></table><div class="text-end fw-semibold">Total: ' + money(full.total) + '</div>';
+            detailEl.innerHTML = html;
+          }).catch(function () {
+            detailEl.textContent = 'Could not load estimate.';
+          });
+        });
+        host.appendChild(row);
+      });
+    }).catch(function () {
+      $('recent-list').innerHTML = '<div class="text-danger small">Could not load recent estimates.</div>';
+    });
+  }
+
+  checkAuth();
+})();
+</script>
+</body>
+</html>

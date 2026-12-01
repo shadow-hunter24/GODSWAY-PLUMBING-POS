@@ -12,6 +12,7 @@ A comprehensive desktop inventory management system built with Electron, PHP, an
 - **Bulk Import**: Import multiple products with quantities from text format
 - **User Management**: Multi-user support with admin/user roles
 - **Analytics & Reports**: Sales analytics, stock reports, and business insights
+- **Estimates (Quotations)**: Build quick price estimates for customers from a pasted item list, on desktop or mobile
 
 ### Desktop App Features
 - **Offline Operation**: Works without internet connection
@@ -74,6 +75,37 @@ A comprehensive desktop inventory management system built with Electron, PHP, an
 - **User Roles**: Admin (full access) or User (limited)
 - **Account Status**: Active/Inactive control
 
+### Estimates (Quotations)
+- **Quick Estimates**: When a customer comes in with a list of items to purchase, paste the list and get a priced estimate
+- **Paste & Match**: Paste the scanned or typed list; the system matches each line to a product (by SKU or name) and shows unit prices
+- **Review & Save**: Adjust quantities and prices, add the customer's name and phone, then save the estimate
+- **Print**: Print a clean quotation from the desktop app; printing marks the estimate as "printed"
+
+## 📱 Estimates on Mobile (Tailscale)
+
+The shop owner can create estimates on his phone while the customer is at the shop, and print them from the desktop moments later. The link between the phone and the PC is provided by Tailscale (https://tailscale.com).
+
+### Mobile Workflow
+1. The customer arrives with a list of items to purchase
+2. The owner scans the list with his phone (any scanner/OCR app that produces text)
+3. He opens the mobile estimate page and pastes the list
+4. He taps **Match items**; matched lines show the product, SKU and price; unmatched lines can be edited by hand
+5. He enters the customer's name (and optionally phone) and taps **Save**
+6. Back on the desktop, the estimate appears in the **Estimates** section, where it can be viewed and printed for the customer
+
+### Tailscale Setup
+1. Install Tailscale on the PC (from https://tailscale.com) and on the phone, and sign both into the same tailnet (same Tailscale account)
+2. Keep the desktop app running — its built-in PHP server hosts the mobile page, so the desktop app must be running for the mobile page to work
+3. On the phone, open: `http://<pc-tailscale-hostname>:8000/mobile/estimate.html` (the PC's Tailscale hostname, e.g. `http://my-pc.tail1234.ts.net:8000/mobile/estimate.html`)
+4. Log in with the desktop user's credentials (same username/password as the desktop app)
+5. Estimates saved on the phone appear instantly in the desktop app's **Estimates** section
+
+### Notes
+- As of this version the desktop app's PHP server listens on all interfaces (`0.0.0.0:8000`), which is what makes the page reachable over Tailscale
+- Tailscale itself restricts access to your tailnet: only devices signed into your tailnet can reach the server. Access is still protected by the app's login, so use the same credentials as the desktop
+- The app contains no Tailscale-specific code; any other secure network linking phone and PC would work the same way
+- Both `admin` and `user` roles can create and view estimates; only administrators can delete them
+
 ## 🔧 Technical Details
 
 ### Architecture
@@ -87,6 +119,8 @@ A comprehensive desktop inventory management system built with Electron, PHP, an
 - **stock**: Inventory levels (product_id, quantity, initial_quantity, total_received)
 - **receipts**: Sales transactions (invoice_number, customer_info, totals)
 - **receipt_items**: Line items (receipt_id, product_id, quantity, prices)
+- **estimates**: Quotations (estimate_number, customer info, totals, status, source)
+- **estimate_items**: Quotation line items (estimate_id, product_id, quantity, prices)
 - **users**: User accounts (username, password_hash, role, status)
 
 ### File Structure
@@ -95,6 +129,7 @@ A comprehensive desktop inventory management system built with Electron, PHP, an
 ├── assets/                 # CSS, JS, images
 ├── data/                   # SQLite database
 ├── desktop/                # Electron app files
+├── mobile/                 # Mobile web pages (estimate.html)
 ├── sql/                    # Database migrations
 ├── src/                    # PHP database connection
 ├── config.php              # Configuration
