@@ -1168,6 +1168,27 @@
             </div>
           </div>
 
+          <!-- Estimate View/Print Modal -->
+          <div class="modal fade" id="estimateModal" tabindex="-1">
+            <div class="modal-dialog modal-sm">
+              <div class="modal-content">
+                <div class="modal-header no-print">
+                  <h5 class="modal-title">Estimate Details</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="estimate-print-content">
+                  <!-- Estimate content will be loaded here -->
+                </div>
+                <div class="modal-footer no-print">
+                  <button type="button" class="btn btn-primary" id="estimate-modal-print-btn">
+                    <i class="bi bi-printer"></i> Print Estimate
+                  </button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Delete Confirmation Modal -->
           <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
             <div class="modal-dialog">
@@ -1326,10 +1347,7 @@
               </div>
             </div>
 
-            <!-- Estimate Detail Panel -->
-            <div class="card mt-3 hidden" id="estimate-detail">
-              <!-- Estimate detail will be loaded here -->
-            </div>
+
           </div>
 
           <!-- Analytics Section (Admin Only) -->
@@ -3885,52 +3903,121 @@ Tee 3&quot;, 14.00, 20"></textarea>
     async function viewEstimate(id) {
       try {
         const est = await apiCall(`api/estimates.php?id=${id}`);
-        const detail = document.getElementById('estimate-detail');
-        const itemsHtml = (est.items || []).map(item => `
-          <tr>
-            <td>${escapeHtml(item.product_name || 'Unknown item')}</td>
-            <td>${item.sku ? escapeHtml(item.sku) : '-'}</td>
-            <td>${item.quantity}</td>
-            <td>${formatCurrency(item.unit_price)}</td>
-            <td>${formatCurrency(item.total_price)}</td>
-          </tr>
-        `).join('');
-
-        detail.innerHTML = `
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="mb-0"><i class="bi bi-file-earmark-text"></i> ${escapeHtml(est.estimate_number)}</h6>
-            <button class="btn-close" onclick="document.getElementById('estimate-detail').classList.add('hidden')"></button>
-          </div>
-          <div class="card-body">
-            <div class="row mb-3">
-              <div class="col-md-6">
-                <strong>Customer:</strong> ${escapeHtml(est.customer_name || 'N/A')}<br>
-                <strong>Phone:</strong> ${escapeHtml(est.customer_phone || 'N/A')}
-              </div>
-              <div class="col-md-6 text-md-end">
-                <strong>Date:</strong> ${formatDate(est.created_at)}<br>
-                <strong>Status:</strong> <span class="badge ${est.status === 'printed' ? 'bg-success' : 'bg-secondary'}">${escapeHtml(est.status)}</span>
-              </div>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-sm table-bordered">
-                <thead>
-                  <tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
-                </thead>
-                <tbody>${itemsHtml}</tbody>
-                <tfoot>
-                  <tr><th colspan="4" class="text-end">Subtotal</th><th>${formatCurrency(est.subtotal)}</th></tr>
-                  <tr><th colspan="4" class="text-end">Total</th><th>${formatCurrency(est.total)}</th></tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        `;
-        detail.classList.remove('hidden');
+        displayEstimateModal(est);
       } catch (error) {
-        console.error('Failed to load estimate:', error);
         alert('Failed to load estimate: ' + error.message);
       }
+    }
+
+    function displayEstimateModal(est) {
+      const modalContent = document.getElementById('estimate-print-content');
+
+      modalContent.innerHTML = `
+        <div class="receipt-print" style="font-family: 'Courier New', monospace; max-width: 280px; margin: 0 auto; font-size: 11px; line-height: 1.1; color: #000;">
+
+          <!-- Header -->
+          <div class="text-center" style="margin-bottom: 8px;">
+            <div style="font-size: 14px; font-weight: bold; letter-spacing: 1px;">
+              GOD'S WAY BUILDING
+            </div>
+            <div style="font-size: 12px; font-weight: bold;">
+              &amp; PLUMBING LTD
+            </div>
+            <div style="font-size: 9px; margin-top: 2px;">
+              ${COMPANY_INFO.location}
+            </div>
+            <div style="font-size: 9px;">
+              ${COMPANY_INFO.phone}
+            </div>
+            <div style="margin: 6px 0; font-size: 8px;">
+              ================================
+            </div>
+          </div>
+
+          <!-- Estimate Info -->
+          <div style="text-align:center; font-size:12px; font-weight:bold; letter-spacing:2px; margin-bottom:6px;">
+            QUOTATION / ESTIMATE
+          </div>
+          <div style="margin-bottom: 8px; font-size: 10px;">
+            <div>Served by: ${escapeHtml(est.created_by_username || 'Staff')}</div>
+            <div>Est No: ${escapeHtml(est.estimate_number)}</div>
+            <div>Date: ${new Date(est.created_at).toLocaleString('en-GB', {
+              day: '2-digit', month: '2-digit', year: 'numeric',
+              hour: '2-digit', minute: '2-digit'
+            })}</div>
+            <div>Status: ${escapeHtml(est.status)}</div>
+            <div style="margin: 6px 0; font-size: 8px;">
+              ================================
+            </div>
+          </div>
+
+          <!-- Customer -->
+          ${est.customer_name || est.customer_phone ? `
+          <div style="margin-bottom: 8px; font-size: 10px;">
+            <div style="font-weight: bold; margin-bottom: 2px;">CUSTOMER DETAILS:</div>
+            ${est.customer_name  ? `<div>Name: ${escapeHtml(est.customer_name)}</div>`  : ''}
+            ${est.customer_phone ? `<div>Phone: ${escapeHtml(est.customer_phone)}</div>` : ''}
+            <div style="margin: 6px 0; font-size: 8px;">
+              ================================
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- Items -->
+          <div style="margin-bottom: 8px;">
+            ${est.items && est.items.length > 0 ? est.items.map(item => `
+              <div style="margin-bottom: 4px;">
+                <div style="font-weight: bold; font-size: 10px; word-wrap: break-word;">
+                  ${escapeHtml(item.product_name || 'Item')}
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 9px;">
+                  <span>${item.quantity} x GH&#8373;${Number(item.unit_price).toFixed(2)}</span>
+                  <span>GH&#8373;${Number(item.total_price).toFixed(2)}</span>
+                </div>
+              </div>
+            `).join('') : '<div style="text-align:center;font-style:italic;">No items</div>'}
+          </div>
+
+          <div style="margin: 6px 0; font-size: 8px;">================================</div>
+
+          <!-- Totals -->
+          <div style="margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px;">
+              <span>SUBTOTAL:</span>
+              <span>GH&#8373;${Number(est.subtotal).toFixed(2)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: bold;">
+              <span>TOTAL:</span>
+              <span>GH&#8373;${Number(est.total).toFixed(2)}</span>
+            </div>
+          </div>
+
+          <div style="margin: 6px 0; font-size: 8px;">================================</div>
+
+          <!-- Footer -->
+          <div class="text-center" style="font-size: 10px;">
+            <div style="font-weight: bold; margin-bottom: 2px;">** QUOTATION ONLY **</div>
+            <div style="font-size: 9px; margin-bottom: 2px;">NOT A RECEIPT</div>
+            <div style="font-size: 9px; font-style: italic;">Prices valid for 7 days. Thank you!</div>
+            <div style="margin: 8px 0; font-family: monospace; font-size: 6px; letter-spacing: 0px;">
+              ||||| || ||| |||| | ||| || ||||| ||| ||
+            </div>
+            <div style="margin-top: 10px; font-size: 8px; text-align: center;">
+              - - - - - - - - - - - - - - - -
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      // Wire up the print button to this estimate's id
+      document.getElementById('estimate-modal-print-btn').onclick = function() {
+        printEstimate(est.id);
+      };
+
+      // Show modal
+      const modal = new bootstrap.Modal(document.getElementById('estimateModal'));
+      modal.show();
     }
 
     async function deleteEstimate(id, estimateNumber) {
@@ -3944,7 +4031,8 @@ Tee 3&quot;, 14.00, 20"></textarea>
       try {
         await apiCall(`api/estimates.php?id=${id}`, { method: 'DELETE' });
         loadEstimates();
-        document.getElementById('estimate-detail').classList.add('hidden');
+        const modal = bootstrap.Modal.getInstance(document.getElementById('estimateModal'));
+        if (modal) modal.hide();
         alert('Estimate deleted successfully!');
       } catch (error) {
         console.error('Failed to delete estimate:', error);
