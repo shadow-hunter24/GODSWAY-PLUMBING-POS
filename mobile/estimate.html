@@ -3,43 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Estimate - God's Way Stock Manager</title>
+<title>Quick Estimate - God's Way Building &amp; Plumbing Ltd</title>
 <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
 <link rel="stylesheet" href="../assets/css/bootstrap-icons.css">
 <style>
-  body { background: #f5f6f8; padding-bottom: 2rem; }
-  .app-header { background: #198754; color: #fff; padding: 0.75rem 1rem; }
-  .app-header h1 { font-size: 1.15rem; margin: 0; }
-  .card { margin-bottom: 1rem; }
-  .line-row { border-bottom: 1px solid #e9ecef; padding: 0.6rem 0; }
+  :root {
+    --brand-red:   #c0392b;
+    --brand-dark:  #1a1a2e;
+    --brand-light: #f8f9fa;
+  }
+
+  body { background: #f0f2f5; padding-bottom: 2.5rem; font-size: 15px; }
+
+  /* ── top bar ───────────────────────────────────────────── */
+  .app-header {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 0;
+  }
+  .app-header .brand-strip {
+    background: var(--brand-red);
+    padding: 0.45rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .app-header .brand-strip img {
+    height: 36px;
+    width: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .app-header .brand-strip .brand-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+  }
+  .app-header .brand-strip .brand-sub {
+    font-size: 0.65rem;
+    opacity: 0.85;
+    line-height: 1.2;
+  }
+  .app-header .user-strip {
+    background: var(--brand-dark);
+    padding: 0.3rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+
+  /* ── login card ─────────────────────────────────────────── */
+  #login-card { margin-top: 2.5rem; }
+  #login-card .card-header {
+    background: var(--brand-red);
+    color: #fff;
+    text-align: center;
+    padding: 1rem;
+  }
+  #login-card .card-header .co-name {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  #login-card .card-header .co-sub {
+    font-size: 0.72rem;
+    opacity: 0.9;
+  }
+  #login-card .card-header img {
+    height: 52px;
+    border-radius: 6px;
+    border: 2px solid rgba(255,255,255,0.4);
+    margin-bottom: 0.5rem;
+  }
+  #login-status { min-height: 1.4rem; }
+
+  /* ── content cards ──────────────────────────────────────── */
+  .card { margin-bottom: 1rem; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card-title { color: var(--brand-dark); font-weight: 600; }
+
+  /* ── review list ────────────────────────────────────────── */
+  .line-row { border-bottom: 1px solid #e9ecef; padding: 0.65rem 0; }
   .line-row:last-child { border-bottom: 0; }
-  .line-raw { font-size: 0.78rem; color: #6c757d; word-break: break-word; }
-  .qty-input, .price-input, .name-input { max-width: 100%; }
-  .unmatched-badge { font-size: 0.72rem; }
-  .total-bar { font-size: 1.05rem; }
-  #recent-list .estimate-row { cursor: pointer; }
+  .line-raw { font-size: 0.75rem; color: #6c757d; word-break: break-word; }
+
+  .btn-primary  { background: var(--brand-red); border-color: var(--brand-red); }
+  .btn-primary:hover  { background: #a93226; border-color: #a93226; }
+  .btn-success  { background: #1e8449; border-color: #1e8449; }
+  .btn-success:hover  { background: #196f3d; border-color: #196f3d; }
+
+  .total-bar { font-size: 1.1rem; }
+  #recent-list .estimate-row { cursor: pointer; transition: background 0.15s; }
+  #recent-list .estimate-row:hover { background: #f8f9fa; }
   .estimate-detail { background: #fff; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 0.75rem; }
-  #login-card { margin-top: 3rem; }
-  #login-status { min-height: 1.5rem; }
   .hidden { display: none; }
 </style>
 </head>
 <body>
 
-<div class="app-header d-flex justify-content-between align-items-center">
-  <h1><i class="bi bi-file-earmark-text"></i> Quick Estimate</h1>
-  <div class="text-end">
-    <span id="current-user" class="d-block" style="font-size:0.8rem"></span>
-    <button id="logout-btn" class="btn btn-sm btn-outline-light mt-1 hidden">Log out</button>
+<!-- ══ Top bar ══════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="brand-strip">
+    <img src="../assets/logo.jpeg" alt="Logo" onerror="this.style.display='none'">
+    <div>
+      <div class="brand-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
+      <div class="brand-sub">Dealers In: Plumbing Materials &amp; Services</div>
+    </div>
   </div>
-</div>
+  <div class="user-strip">
+    <span id="current-user" class="text-white-50">Not signed in</span>
+    <div class="d-flex align-items-center gap-2">
+      <span id="page-label" class="text-white"><i class="bi bi-file-earmark-text"></i> Quick Estimate</span>
+      <button id="logout-btn" class="btn btn-sm btn-outline-light py-0 hidden">Sign out</button>
+    </div>
+  </div>
+</header>
 
-<!-- Login gate -->
-<div id="login-card" class="container" style="max-width: 26rem;">
-  <div class="card shadow-sm">
+<!-- ══ Login gate ════════════════════════════════════════════ -->
+<div id="login-card" class="container" style="max-width:26rem;">
+  <div class="card shadow">
+    <div class="card-header">
+      <img src="../assets/logo.jpeg" alt="Logo" onerror="this.style.display='none'"><br>
+      <div class="co-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
+      <div class="co-sub">Dealers In: Plumbing Materials &amp; Plumbing Services</div>
+      <div class="co-sub mt-1">Nkawkaw — TEL: 0246 227 979 / 0246 227 981</div>
+    </div>
     <div class="card-body">
-      <h5 class="card-title mb-3">Sign in</h5>
-      <p class="text-muted small">Use your desktop account credentials.</p>
+      <h6 class="card-title mb-1">Sign in to Quick Estimate</h6>
+      <p class="text-muted small mb-3">Use your desktop account credentials.</p>
       <div class="mb-3">
         <label for="login-username" class="form-label">Username</label>
         <input id="login-username" class="form-control" autocomplete="username" autocapitalize="off">
@@ -49,68 +142,79 @@
         <input id="login-password" type="password" class="form-control" autocomplete="current-password">
       </div>
       <div id="login-status" class="text-danger small mb-2"></div>
-      <button id="login-btn" class="btn btn-success w-100">Log in</button>
+      <button id="login-btn" class="btn btn-primary w-100">
+        <i class="bi bi-box-arrow-in-right"></i> Sign in
+      </button>
     </div>
   </div>
 </div>
 
-<!-- Estimate app -->
-<div id="app" class="container hidden" style="max-width: 42rem;">
+<!-- ══ App ═══════════════════════════════════════════════════ -->
+<div id="app" class="container hidden" style="max-width:44rem;">
 
+  <!-- Paste list -->
   <div class="card shadow-sm">
     <div class="card-body">
-      <label for="list-input" class="form-label fw-bold">Paste the scanned or typed item list here</label>
-      <textarea id="list-input" class="form-control" rows="8" placeholder="e.g.&#10;2 x PPR pipe 20mm&#10;PVC elbow 90 degrees"></textarea>
+      <label for="list-input" class="form-label card-title mb-1">Paste the customer's item list</label>
+      <p class="text-muted small mb-2">Type or paste quantities and item names, one per line. e.g. <em>2 x PPR pipe 20mm</em></p>
+      <textarea id="list-input" class="form-control" rows="8"
+        placeholder="2 x PPR pipe 20mm&#10;PVC elbow 90 degrees&#10;3 gate valves 1/2 inch"></textarea>
       <div id="parse-status" class="text-danger small mt-1" style="min-height:1.2rem"></div>
-      <button id="match-btn" class="btn btn-success w-100 mt-2"><i class="bi bi-search"></i> Match items</button>
+      <button id="match-btn" class="btn btn-success w-100 mt-2">
+        <i class="bi bi-search"></i> Match items
+      </button>
     </div>
   </div>
 
+  <!-- Review matched items -->
   <div id="review-card" class="card shadow-sm hidden">
     <div class="card-body">
-      <h6 class="card-title">Review items</h6>
+      <h6 class="card-title">Review &amp; adjust items</h6>
       <div id="review-list"></div>
       <div class="total-bar d-flex justify-content-between border-top pt-2 mt-2">
-        <span class="fw-bold">Total</span>
-        <span id="running-total" class="fw-bold">GH₵ 0.00</span>
+        <span class="fw-bold">Estimate Total</span>
+        <span id="running-total" class="fw-bold text-danger">GH₵ 0.00</span>
       </div>
     </div>
   </div>
 
+  <!-- Customer details -->
   <div class="card shadow-sm">
     <div class="card-body">
-      <h6 class="card-title">Customer</h6>
+      <h6 class="card-title">Customer details</h6>
       <div class="mb-2">
         <label for="customer-name" class="form-label">Name <span class="text-danger">*</span></label>
-        <input id="customer-name" class="form-control">
+        <input id="customer-name" class="form-control" placeholder="Customer name">
       </div>
       <div>
-        <label for="customer-phone" class="form-label">Phone</label>
-        <input id="customer-phone" class="form-control" inputmode="tel" autocomplete="tel">
+        <label for="customer-phone" class="form-label">Phone <span class="text-muted small">(optional)</span></label>
+        <input id="customer-phone" class="form-control" inputmode="tel" autocomplete="tel" placeholder="0XX XXX XXXX">
       </div>
-      <div id="save-status" class="small mt-2" style="min-height:1.2rem"></div>
-      <button id="save-btn" class="btn btn-primary w-100 mt-2"><i class="bi bi-save"></i> Save estimate</button>
+      <div id="save-status" class="small mt-2" style="min-height:1.4rem"></div>
+      <button id="save-btn" class="btn btn-primary w-100 mt-2">
+        <i class="bi bi-save"></i> Save estimate
+      </button>
     </div>
   </div>
 
+  <!-- Recent estimates -->
   <div class="card shadow-sm">
     <div class="card-body">
-      <h6 class="card-title">Recent estimates</h6>
+      <h6 class="card-title"><i class="bi bi-clock-history"></i> Recent estimates</h6>
       <div id="recent-list"><div class="text-muted small">Loading…</div></div>
     </div>
   </div>
 
-</div>
+</div><!-- /app -->
 
 <script>
 (function () {
   'use strict';
 
   var API = '../api/estimates.php';
-  var lines = [];   // parsed lines under review
+  var lines = [];
   var recentExpanded = null;
 
-  // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
 
   function money(n) {
@@ -119,7 +223,7 @@
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
 
@@ -127,7 +231,7 @@
     return fetch(url, options).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) {
-          var err = new Error(data.error || ('HTTP ' + res.status));
+          var err = new Error(data.error || data.message || ('HTTP ' + res.status));
           err.status = res.status;
           throw err;
         }
@@ -136,11 +240,12 @@
     });
   }
 
-  // ---------- login gate ----------
+  // ── auth ─────────────────────────────────────────────────
   function showLogin(msg) {
     $('app').classList.add('hidden');
     $('login-card').classList.remove('hidden');
     $('logout-btn').classList.add('hidden');
+    $('current-user').textContent = 'Not signed in';
     if (msg) $('login-status').textContent = msg;
   }
 
@@ -162,16 +267,24 @@
     $('login-status').textContent = '';
     var username = $('login-username').value.trim();
     var password = $('login-password').value;
-    if (!username || !password) { $('login-status').textContent = 'Enter username and password'; return; }
+    if (!username || !password) { $('login-status').textContent = 'Enter username and password.'; return; }
+    $('login-btn').disabled = true;
     apiFetch('../api/login.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username, password: password })
     }).then(function (d) {
-      if (d.ok) checkAuth();
+      $('login-btn').disabled = false;
+      if (d.ok) checkAuth(); else $('login-status').textContent = d.message || 'Login failed.';
     }).catch(function (e) {
-      $('login-status').textContent = e.message || 'Login failed';
+      $('login-btn').disabled = false;
+      $('login-status').textContent = e.message || 'Login failed.';
     });
+  });
+
+  // allow Enter key on password field
+  $('login-password').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('login-btn').click();
   });
 
   $('logout-btn').addEventListener('click', function () {
@@ -181,7 +294,7 @@
     });
   });
 
-  // ---------- match flow ----------
+  // ── match ─────────────────────────────────────────────────
   $('match-btn').addEventListener('click', function () {
     var text = $('list-input').value;
     if (!text.trim()) { $('parse-status').textContent = 'Paste or type a list first.'; return; }
@@ -197,59 +310,56 @@
       renderReview();
     }).catch(function (e) {
       $('match-btn').disabled = false;
-      $('parse-status').textContent = e.message || 'Matching failed';
+      $('parse-status').textContent = e.message || 'Matching failed.';
     });
   });
 
   function renderReview() {
     var host = $('review-list');
     host.innerHTML = '';
-    if (lines.length === 0) {
-      $('review-card').classList.add('hidden');
-      updateTotal();
-      return;
-    }
+    if (!lines.length) { $('review-card').classList.add('hidden'); updateTotal(); return; }
     $('review-card').classList.remove('hidden');
+
     lines.forEach(function (line, i) {
       var row = document.createElement('div');
       row.className = 'line-row';
       if (line.match) {
         var m = line.match;
+        var conf = Math.round(line.confidence || 0);
+        var confClass = conf >= 80 ? 'text-bg-success' : conf >= 50 ? 'text-bg-warning' : 'text-bg-danger';
         row.innerHTML =
           '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
-          ' <span class="badge text-bg-success-subtle text-success border border-success-subtle">' + Math.round(line.confidence || 0) + '%</span></div>' +
+          ' <span class="badge ' + confClass + '">' + conf + '%</span></div>' +
           '<div class="row g-2 align-items-end">' +
           '<div class="col-12"><div class="fw-semibold">' + esc(m.name) + '</div>' +
-          '<div class="text-muted small">SKU: ' + esc(m.sku) + '</div></div>' +
+          '<div class="text-muted small">SKU: ' + esc(m.sku || '—') + '</div></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Qty</label>' +
-          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control qty-input"></div>' +
+          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Unit price</label>' +
-          '<input type="number" min="0" step="0.01" value="' + Number(m.unit_price || 0) + '" data-price="' + i + '" class="form-control price-input"></div>' +
+          '<input type="number" min="0" step="0.01" value="' + Number(m.unit_price || 0).toFixed(2) + '" data-price="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Line total</label>' +
-          '<div class="form-control-plaintext text-end" data-linetotal="' + i + '">' + money((line.qty || 1) * (m.unit_price || 0)) + '</div></div>' +
+          '<div class="form-control-plaintext text-end fw-semibold text-danger" data-linetotal="' + i + '">' +
+          money((line.qty || 1) * (m.unit_price || 0)) + '</div></div>' +
           '</div>';
       } else {
         row.innerHTML =
           '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
-          ' <span class="badge text-bg-warning unmatched-badge"><i class="bi bi-exclamation-triangle"></i> not matched</span></div>' +
+          ' <span class="badge text-bg-warning"><i class="bi bi-exclamation-triangle"></i> not matched</span></div>' +
           '<div class="row g-2 align-items-end">' +
           '<div class="col-12"><label class="form-label small mb-0">Item name</label>' +
-          '<input type="text" value="' + esc(line.raw) + '" data-name="' + i + '" class="form-control name-input"></div>' +
+          '<input type="text" value="' + esc(line.raw) + '" data-name="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Qty</label>' +
-          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control qty-input"></div>' +
+          '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Price</label>' +
-          '<input type="number" min="0" step="0.01" value="0" data-price="' + i + '" class="form-control price-input"></div>' +
+          '<input type="number" min="0" step="0.01" value="0.00" data-price="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Line total</label>' +
-          '<div class="form-control-plaintext text-end" data-linetotal="' + i + '">GH\u20B5 0.00</div></div>' +
+          '<div class="form-control-plaintext text-end fw-semibold text-danger" data-linetotal="' + i + '">GH\u20B5 0.00</div></div>' +
           '</div>';
       }
       host.appendChild(row);
     });
 
-    host.querySelectorAll('input[data-qty]').forEach(function (inp) {
-      inp.addEventListener('input', updateTotal);
-    });
-    host.querySelectorAll('input[data-price]').forEach(function (inp) {
+    host.querySelectorAll('input[data-qty],input[data-price]').forEach(function (inp) {
       inp.addEventListener('input', updateTotal);
     });
     updateTotal();
@@ -258,10 +368,10 @@
   function updateTotal() {
     var total = 0;
     lines.forEach(function (line, i) {
-      var qtyEl = document.querySelector('input[data-qty="' + i + '"]');
+      var qtyEl   = document.querySelector('input[data-qty="'   + i + '"]');
       var priceEl = document.querySelector('input[data-price="' + i + '"]');
-      var qty = qtyEl ? Math.max(1, parseInt(qtyEl.value, 10) || 1) : (line.qty || 1);
-      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0) : (line.match ? line.match.unit_price : 0);
+      var qty   = qtyEl   ? Math.max(1, parseInt(qtyEl.value,  10) || 1) : (line.qty || 1);
+      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0)  : (line.match ? line.match.unit_price : 0);
       var lt = qty * price;
       total += lt;
       var ltEl = document.querySelector('[data-linetotal="' + i + '"]');
@@ -270,39 +380,30 @@
     $('running-total').textContent = money(total);
   }
 
-  // ---------- save ----------
+  // ── save ──────────────────────────────────────────────────
   $('save-btn').addEventListener('click', function () {
-    var name = $('customer-name').value.trim();
+    var name   = $('customer-name').value.trim();
     var status = $('save-status');
     status.className = 'small mt-2 text-danger';
-    if (!name) { status.textContent = 'Customer name is required.'; return; }
-    if (lines.length === 0) { status.textContent = 'Match a list first.'; return; }
+    if (!name)         { status.textContent = 'Customer name is required.'; return; }
+    if (!lines.length) { status.textContent = 'Match a list first.'; return; }
 
-    var items = [];
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i];
-      var qtyEl = document.querySelector('input[data-qty="' + i + '"]');
+    var items = lines.map(function (line, i) {
+      var qtyEl   = document.querySelector('input[data-qty="'   + i + '"]');
       var priceEl = document.querySelector('input[data-price="' + i + '"]');
-      var qty = qtyEl ? Math.max(1, parseInt(qtyEl.value, 10) || 1) : (line.qty || 1);
-      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0) : (line.match ? line.match.unit_price : 0);
+      var qty   = qtyEl   ? Math.max(1, parseInt(qtyEl.value,  10) || 1) : (line.qty || 1);
+      var price = priceEl ? Math.max(0, parseFloat(priceEl.value) || 0)  : (line.match ? line.match.unit_price : 0);
       if (line.match) {
-        items.push({
-          product_id: line.match.id,
-          product_name: line.match.name,
-          quantity: qty,
-          unit_price: price
-        });
+        return { product_id: line.match.id, product_name: line.match.name, quantity: qty, unit_price: price };
       } else {
         var nameEl = document.querySelector('input[data-name="' + i + '"]');
-        var freeName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : line.raw;
-        items.push({
-          product_name: freeName,
-          quantity: qty,
-          unit_price: price,
+        return {
+          product_name: (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : line.raw,
+          quantity: qty, unit_price: price,
           note: 'unmatched: ' + line.raw
-        });
+        };
       }
-    }
+    });
 
     $('save-btn').disabled = true;
     apiFetch(API, {
@@ -316,8 +417,8 @@
       })
     }).then(function (d) {
       $('save-btn').disabled = false;
-      status.className = 'small mt-2 text-success';
-      status.textContent = 'Saved ' + d.estimate_number + ' - ' + money(d.total);
+      status.className = 'small mt-2 text-success fw-semibold';
+      status.textContent = '\u2713 Saved ' + d.estimate_number + ' — ' + money(d.total) + '. Desktop can now print it.';
       $('list-input').value = '';
       lines = [];
       renderReview();
@@ -326,31 +427,36 @@
       loadRecent();
     }).catch(function (e) {
       $('save-btn').disabled = false;
-      status.textContent = e.message || 'Save failed';
+      status.textContent = e.message || 'Save failed.';
     });
   });
 
-  // ---------- recent estimates ----------
+  // ── recent ────────────────────────────────────────────────
   function loadRecent() {
     apiFetch(API).then(function (d) {
       var host = $('recent-list');
       host.innerHTML = '';
       var list = (d.items || []).slice(0, 10);
-      if (list.length === 0) {
+      if (!list.length) {
         host.innerHTML = '<div class="text-muted small">No estimates yet.</div>';
         return;
       }
       list.forEach(function (est) {
         var row = document.createElement('div');
         row.className = 'estimate-row border rounded p-2 mb-2';
+        var badgeColor = est.status === 'printed' ? 'secondary' : 'danger';
         row.innerHTML =
-          '<div class="d-flex justify-content-between"><strong>' + esc(est.estimate_number) + '</strong>' +
-          '<span>' + money(est.total) + '</span></div>' +
+          '<div class="d-flex justify-content-between align-items-center">' +
+          '<strong>' + esc(est.estimate_number) + '</strong>' +
+          '<span class="fw-bold text-danger">' + money(est.total) + '</span></div>' +
           '<div class="d-flex justify-content-between text-muted small">' +
-          '<span>' + esc(est.customer_name || '-') + '</span>' +
-          '<span class="badge text-bg-' + (est.status === 'printed' ? 'secondary' : 'success') + '">' + esc(est.status) + '</span>' +
-          '</div>' +
-          '<div class="text-muted small">' + esc((est.created_at || '').replace('T', ' ').substring(0, 16)) + '</div>';
+          '<span>' + esc(est.customer_name || '—') + '</span>' +
+          '<span class="badge text-bg-' + badgeColor + '">' + esc(est.status) + '</span></div>' +
+          '<div class="text-muted small">' +
+          esc((est.created_at || '').replace('T', ' ').substring(0, 16)) +
+          (est.created_by_username ? ' &bull; ' + esc(est.created_by_username) : '') +
+          '</div>';
+
         row.addEventListener('click', function () {
           if (recentExpanded === est.id) {
             recentExpanded = null;
@@ -363,16 +469,18 @@
           detailEl.textContent = 'Loading…';
           row.appendChild(detailEl);
           apiFetch(API + '?id=' + encodeURIComponent(est.id)).then(function (full) {
-            var html = '<div class="fw-semibold mb-1">' + esc(full.estimate_number) + ' - ' + esc(full.customer_name || '-') +
+            var html = '<div class="fw-semibold mb-1">' + esc(full.estimate_number) +
+              ' — ' + esc(full.customer_name || '—') +
               (full.customer_phone ? ' (' + esc(full.customer_phone) + ')' : '') + '</div>';
             html += '<table class="table table-sm mb-1"><tbody>';
             (full.items || []).forEach(function (it) {
               html += '<tr><td>' + esc(it.product_name || '(no name)') +
                 (it.sku ? ' <span class="text-muted">[' + esc(it.sku) + ']</span>' : '') + '</td>' +
-                '<td class="text-end">' + it.quantity + ' x ' + money(it.unit_price) + '</td>' +
-                '<td class="text-end">' + money(it.total_price) + '</td></tr>';
+                '<td class="text-end text-nowrap">' + it.quantity + ' × ' + money(it.unit_price) + '</td>' +
+                '<td class="text-end text-nowrap fw-semibold">' + money(it.total_price) + '</td></tr>';
             });
-            html += '</tbody></table><div class="text-end fw-semibold">Total: ' + money(full.total) + '</div>';
+            html += '</tbody></table>' +
+              '<div class="text-end fw-bold text-danger">Total: ' + money(full.total) + '</div>';
             detailEl.innerHTML = html;
           }).catch(function () {
             detailEl.textContent = 'Could not load estimate.';

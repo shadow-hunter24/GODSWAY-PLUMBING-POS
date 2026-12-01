@@ -3962,92 +3962,100 @@ Tee 3&quot;, 14.00, 20"></textarea>
         return;
       }
 
-      const printWindow = window.open('', '_blank');
+      // Build thermal receipt HTML — same approach as printReceipt()
+      const itemsHtml = (est.items || []).map(item => {
+        const name = escapeHtml(item.product_name || 'Unknown item');
+        const sku  = item.sku ? ` [${escapeHtml(item.sku)}]` : '';
+        const qty  = item.quantity;
+        const price = formatCurrency(item.unit_price);
+        const total = formatCurrency(item.total_price);
+        return `<tr>
+          <td style="padding:1px 2px;font-size:11px;">${name}${sku}<br>
+            <span style="font-size:10px;">${qty} x ${price}</span>
+          </td>
+          <td style="padding:1px 2px;font-size:11px;text-align:right;white-space:nowrap;">${total}</td>
+        </tr>`;
+      }).join('');
+
+      const divider = `<tr><td colspan="2"><div style="border-top:1px dashed #000;margin:3px 0;"></div></td></tr>`;
+
+      const receiptHTML = `
+        <div class="receipt-print" style="font-family:'Courier New',monospace;max-width:280px;margin:0 auto;font-size:11px;line-height:1.2;color:#000;">
+          <div style="text-align:center;margin-bottom:6px;">
+            <div style="font-size:13px;font-weight:bold;">${escapeHtml(COMPANY_INFO.name)}</div>
+            <div style="font-size:9px;margin-top:2px;">${escapeHtml(COMPANY_INFO.subtitle)}</div>
+            <div style="font-size:9px;margin-top:2px;">${escapeHtml(COMPANY_INFO.location)}</div>
+            <div style="font-size:9px;">${escapeHtml(COMPANY_INFO.phone)}</div>
+          </div>
+          <div style="border-top:2px solid #000;border-bottom:2px solid #000;text-align:center;font-weight:bold;font-size:12px;padding:3px 0;margin:4px 0;letter-spacing:2px;">
+            QUOTATION / ESTIMATE
+          </div>
+          <div style="font-size:10px;margin-bottom:4px;">
+            <div><strong>Est No:</strong> ${escapeHtml(est.estimate_number)}</div>
+            <div><strong>Date:</strong> ${formatDate(est.created_at)}</div>
+            <div><strong>Customer:</strong> ${escapeHtml(est.customer_name || 'N/A')}</div>
+            ${est.customer_phone ? `<div><strong>Phone:</strong> ${escapeHtml(est.customer_phone)}</div>` : ''}
+            ${est.created_by_username ? `<div><strong>Served by:</strong> ${escapeHtml(est.created_by_username)}</div>` : ''}
+          </div>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:left;">Item</th>
+                <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHtml}
+              ${divider}
+              <tr>
+                <td style="padding:1px 2px;font-size:11px;">Subtotal</td>
+                <td style="padding:1px 2px;font-size:11px;text-align:right;">${formatCurrency(est.subtotal)}</td>
+              </tr>
+              <tr>
+                <td style="padding:2px 2px;font-size:12px;font-weight:bold;">TOTAL</td>
+                <td style="padding:2px 2px;font-size:12px;font-weight:bold;text-align:right;border-top:1px solid #000;">${formatCurrency(est.total)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin:8px 0;font-family:monospace;font-size:6px;letter-spacing:0px;">||||| || ||| |||| | ||| || ||||| ||| ||</div>
+          <div style="text-align:center;font-size:10px;margin-top:4px;">
+            <div>** QUOTATION ONLY — NOT A RECEIPT **</div>
+            <div style="margin-top:2px;">Valid for 7 days. Thank you!</div>
+          </div>
+        </div>`;
+
+      const printWindow = window.open('', '_blank', 'width=300,height=600');
       if (!printWindow) {
         alert('Error: Could not open print window. Please allow popups for this app.');
         return;
       }
 
-      const rowsHtml = (est.items || []).map(item => `
-        <tr>
-          <td>${escapeHtml(item.product_name || 'Unknown item')}</td>
-          <td>${item.sku ? escapeHtml(item.sku) : '-'}</td>
-          <td class="text-center">${item.quantity}</td>
-          <td class="text-end">${formatCurrency(item.unit_price)}</td>
-          <td class="text-end">${formatCurrency(item.total_price)}</td>
-        </tr>
-      `).join('');
+      printWindow.document.write('<!DOCTYPE html><html><head><title>Quotation ' + escapeHtml(est.estimate_number) + '</title></head><body></body></html>');
+      printWindow.document.body.innerHTML = receiptHTML;
 
-      printWindow.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <title>Quotation ${escapeHtml(est.estimate_number)}</title>
-  <style>
-    @page { margin: 15mm; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #000; }
-    .company-header { text-align: center; margin-bottom: 20px; }
-    .company-header h2 { margin: 0; font-size: 20px; letter-spacing: 1px; }
-    .company-header p { margin: 2px 0; font-size: 11px; }
-    .doc-title { text-align: center; font-size: 16px; font-weight: bold; margin: 15px 0; letter-spacing: 3px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 6px 0; }
-    .meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 15px; }
-    table.items { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.items th, table.items td { border: 1px solid #000; padding: 6px 8px; }
-    table.items th { background: #eee; }
-    .text-end { text-align: right; }
-    .text-center { text-align: center; }
-    .totals { margin-top: 15px; width: 40%; margin-left: 60%; font-size: 12px; }
-    .totals td { padding: 3px 6px; }
-    .totals .grand td { font-weight: bold; border-top: 1px solid #000; }
-    .footer-note { margin-top: 30px; font-size: 11px; text-align: center; border-top: 1px solid #000; padding-top: 8px; }
-  </style>
-</head>
-<body>
-  <div class="company-header">
-    <h2>${escapeHtml(COMPANY_INFO.name)}</h2>
-    <p>${escapeHtml(COMPANY_INFO.subtitle)}</p>
-    <p>${escapeHtml(COMPANY_INFO.location)}</p>
-    <p>${escapeHtml(COMPANY_INFO.phone)}</p>
-  </div>
+      // Same thermal styles as printReceipt
+      const style = printWindow.document.createElement('style');
+      style.textContent = `
+        @media print {
+          @page { margin: 0 !important; size: 80mm auto !important; }
+          body { margin: 0 !important; padding: 0 !important; background: white !important; font-family: 'Courier New', monospace !important; }
+          * { color: #000000 !important; background: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          .receipt-print { width: 80mm !important; padding: 2mm !important; font-size: 11px !important; font-weight: bold !important; }
+        }
+        body { font-family: 'Courier New', monospace; padding: 10px; background: white; }
+      `;
+      printWindow.document.head.appendChild(style);
 
-  <div class="doc-title">QUOTATION / ESTIMATE</div>
-
-  <div class="meta">
-    <div>
-      <strong>Estimate No:</strong> ${escapeHtml(est.estimate_number)}<br>
-      <strong>Date:</strong> ${formatDate(est.created_at)}
-    </div>
-    <div>
-      <strong>Customer:</strong> ${escapeHtml(est.customer_name || 'N/A')}<br>
-      ${est.customer_phone ? '<strong>Phone:</strong> ' + escapeHtml(est.customer_phone) : ''}
-    </div>
-  </div>
-
-  <table class="items">
-    <thead>
-      <tr><th>Product / Item</th><th>SKU</th><th>Qty</th><th class="text-end">Unit Price (GH₵)</th><th class="text-end">Total (GH₵)</th></tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-
-  <table class="totals">
-    <tr><td class="text-end">Subtotal</td><td class="text-end">${formatCurrency(est.subtotal)}</td></tr>
-    <tr class="grand"><td class="text-end">TOTAL</td><td class="text-end">${formatCurrency(est.total)}</td></tr>
-  </table>
-
-  <div class="footer-note">
-    Prices valid for 7 days from the date of this quotation. Goods sold as inspected. Thank you for choosing us.
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-        setTimeout(function() { window.close(); }, 1000);
-      }, 500);
-    };
-  <\/script>
-</body>
-</html>`);
+      const script = printWindow.document.createElement('script');
+      script.textContent = `
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+            setTimeout(function() { window.close(); }, 2000);
+          }, 1000);
+        };
+      `;
+      printWindow.document.head.appendChild(script);
       printWindow.document.close();
 
       // Mark the estimate as printed and refresh the list
