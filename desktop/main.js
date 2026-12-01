@@ -202,9 +202,14 @@ function startPhpServer() {
       });
     }
 
+    // PHP_CLI_SERVER_WORKERS forks N worker processes so concurrent requests
+    // from multiple users (staff on mobile, desktop) are handled in parallel.
+    // 8 workers comfortably covers 7 employees + the desktop simultaneously.
+    const serverEnv = { ...env, PHP_CLI_SERVER_WORKERS: '8' };
+
     phpServer = spawn(phpExe, ['-S', '0.0.0.0:8000'], { 
       cwd: appDir, 
-      env,
+      env: serverEnv,
       stdio: ['pipe', 'pipe', 'pipe']
     });
 
