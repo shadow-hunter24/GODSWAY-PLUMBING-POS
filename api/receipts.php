@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../src/db.php';
 header('Content-Type: application/json');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 $pdo = get_pdo();
@@ -86,10 +87,9 @@ try {
             echo json_encode(['id' => $rid, 'receipt_id' => $rid]);
         } catch (Throwable $e) {
             $pdo->rollBack();
-            http_response_code(500);
-            // Add more detailed error for debugging
             error_log("Receipt creation error: " . $e->getMessage());
-            echo json_encode(['error' => 'Failed to create receipt: ' . $e->getMessage()]);
+            http_response_code(500);
+            echo json_encode(['error' => 'Failed to create receipt']);
         }
         exit;
     }
@@ -113,8 +113,8 @@ try {
             // Get receipt items with product names (handle deleted products)
             $itemsStmt = $pdo->prepare('
                 SELECT ri.*, 
-                       COALESCE(ri.product_name, p.name, "Deleted Product") as product_name,
-                       COALESCE(p.sku, "N/A") as sku 
+                       COALESCE(ri.product_name, p.name, \'Deleted Product\') as product_name,
+                       COALESCE(p.sku, \'N/A\') as sku 
                 FROM receipt_items ri 
                 LEFT JOIN products p ON ri.product_id = p.id 
                 WHERE ri.receipt_id = ?
@@ -194,8 +194,9 @@ try {
             echo json_encode(['deleted' => true, 'message' => 'Receipt deleted successfully']);
         } catch (Throwable $e) {
             $pdo->rollBack();
+            error_log("Receipt delete error: " . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['error' => 'Failed to delete receipt: ' . $e->getMessage()]);
+            echo json_encode(['error' => 'Failed to delete receipt']);
         }
         exit;
     }

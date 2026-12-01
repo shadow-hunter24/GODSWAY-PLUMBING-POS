@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 require __DIR__ . '/../src/db.php';
 header('Content-Type: application/json');
@@ -86,7 +87,7 @@ try {
                 }
                 
                 // Check if product name already exists
-                $nameCheckStmt = $pdo->prepare('SELECT id FROM products WHERE LOWER(name) = LOWER(?) AND id != 0 AND sku != "DELETED"');
+                $nameCheckStmt = $pdo->prepare("SELECT id FROM products WHERE LOWER(name) = LOWER(?) AND id != 0 AND sku != 'DELETED'");
                 $nameCheckStmt->execute([$name]);
                 $existing = $nameCheckStmt->fetch();
                 
@@ -148,7 +149,8 @@ try {
                     
                     $results['success'][] = ['index' => $index + 1, 'id' => $productId, 'name' => $name, 'sku' => $sku, 'price' => $price, 'quantity' => $quantity, 'action' => 'added'];
                 } catch (Throwable $e) {
-                    $results['errors'][] = ['index' => $index + 1, 'name' => $name, 'error' => 'Failed to create product: ' . $e->getMessage()];
+                    $results['errors'][] = ['index' => $index + 1, 'name' => $name, 'error' => 'Failed to create product'];
+                    error_log("Bulk import product error: " . $e->getMessage());
                 }
             }
             
@@ -161,8 +163,9 @@ try {
             
         } catch (Throwable $e) {
             $pdo->rollBack();
+            error_log("Bulk import failed: " . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['error' => 'Bulk import failed: ' . $e->getMessage()]);
+            echo json_encode(['error' => 'Bulk import failed']);
         }
         
         exit;
@@ -172,7 +175,8 @@ try {
     echo json_encode(['error' => 'Method not allowed']);
     
 } catch (Throwable $e) {
+    error_log("Bulk import server error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Server error']);
 }
 ?>

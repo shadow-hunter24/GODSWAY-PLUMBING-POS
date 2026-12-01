@@ -37,7 +37,7 @@ A comprehensive desktop inventory management system built with Electron, PHP, an
 
 ### Default Login
 - **Username**: `admin`
-- **Password**: `admin123`
+- **Password**: `Admin@123`
 - **⚠️ Change password after first login**
 
 ## 📖 User Guide

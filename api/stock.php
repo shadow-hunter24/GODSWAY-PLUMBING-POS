@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../src/db.php';
 header('Content-Type: application/json');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 $pdo = get_pdo();
@@ -22,7 +23,7 @@ if (!isset($_SESSION['user_id'])) {
 try {
     if ($method === 'GET') {
         // Get stock quantities joined to product catalog (exclude deleted product placeholder)
-        $stmt = $pdo->query('SELECT p.id, p.sku, p.name, p.unit_price, COALESCE(s.quantity, 0) as quantity, COALESCE(s.initial_quantity, 0) as initial_quantity, COALESCE(s.total_received, 0) as total_received FROM products p LEFT JOIN stock s ON s.product_id = p.id WHERE p.id != 0 AND p.sku != "DELETED" ORDER BY p.id DESC');
+        $stmt = $pdo->query("SELECT p.id, p.sku, p.name, p.unit_price, COALESCE(s.quantity, 0) as quantity, COALESCE(s.initial_quantity, 0) as initial_quantity, COALESCE(s.total_received, 0) as total_received FROM products p LEFT JOIN stock s ON s.product_id = p.id WHERE p.id != 0 AND p.sku != 'DELETED' ORDER BY p.id DESC");
         echo json_encode(['items' => $stmt->fetchAll()]);
         exit;
     }

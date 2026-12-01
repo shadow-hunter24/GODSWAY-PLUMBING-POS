@@ -2,7 +2,6 @@ const { app, BrowserWindow, Menu, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
-const http = require('http');
 
 let phpServer = null;
 let mainWindow = null;
@@ -10,7 +9,6 @@ let splashWindow = null;
 let serverUrl = 'http://127.0.0.1:8000/';
 let isServerStarting = false;
 let windowCreated = false;
-let serverCheckInProgress = false;
 let powerSaveBlockerId = null;
 
 function createSplashWindow() {
@@ -44,55 +42,6 @@ function closeSplash() {
   if (splashWindow && !splashWindow.isDestroyed()) {
     splashWindow.close();
   }
-}
-
-function checkServerReady(callback, attempts = 0) {
-  if (serverCheckInProgress) {
-    console.log('Server check already in progress, skipping...');
-    return;
-  }
-  
-  serverCheckInProgress = true;
-  const maxAttempts = 60; // 30 seconds max wait (increased from 15)
-  
-  if (attempts >= maxAttempts) {
-    console.error('PHP server failed to start after 30 seconds');
-    serverCheckInProgress = false;
-    callback(false);
-    return;
-  }
-
-  const req = http.get(serverUrl, (res) => {
-    console.log(`Server check attempt ${attempts + 1}: Status ${res.statusCode}`);
-    if (res.statusCode === 200) {
-      // Wait a bit more to ensure server is fully ready
-      setTimeout(() => {
-        serverCheckInProgress = false;
-        callback(true);
-      }, 1000);
-    } else {
-      setTimeout(() => {
-        serverCheckInProgress = false;
-        checkServerReady(callback, attempts + 1);
-      }, 500);
-    }
-  });
-
-  req.on('error', (err) => {
-    console.log(`Server check attempt ${attempts + 1}: Not ready yet (${err.code})`);
-    setTimeout(() => {
-      serverCheckInProgress = false;
-      checkServerReady(callback, attempts + 1);
-    }, 500);
-  });
-
-  req.setTimeout(2000, () => {
-    req.destroy();
-    setTimeout(() => {
-      serverCheckInProgress = false;
-      checkServerReady(callback, attempts + 1);
-    }, 500);
-  });
 }
 
 function startPhpServer() {
@@ -133,13 +82,11 @@ function startPhpServer() {
     // Development: use project database directly
     dbPath = projectDbPath;
   } else {
-    // Production: copy project database to writable location if it doesn't exist
+    // Production: copy project database to writable location on first run only
+    // (never overwrite existing user data, so updates/reinstalls preserve it)
     const userDbPath = path.join(app.getPath('userData'), 'stocktracker.sqlite');
     
-    // Copy project database to user data if user database doesn't exist or is older
-    if (!fs.existsSync(userDbPath) || 
-        (fs.existsSync(projectDbPath) && 
-         fs.statSync(projectDbPath).mtime > fs.statSync(userDbPath).mtime)) {
+    if (!fs.existsSync(userDbPath) && fs.existsSync(projectDbPath)) {
       
       console.log('Copying project database to user data directory...');
       try {
@@ -159,7 +106,7 @@ function startPhpServer() {
       }
     }
     
-    dbPath = userDbPath;
+    dbPath = dbPath || userDbPath;
   }
   
   const env = { ...process.env, STOCKTRACKER_DB_PATH: dbPath };
@@ -220,15 +167,6 @@ function startPhpServer() {
   function actuallyStartServer() {
 
   try {
-    // Kill any existing PHP processes on port 8000
-    if (process.platform === 'win32') {
-      require('child_process').exec('netstat -ano | findstr :8000', (err, stdout) => {
-        if (stdout) {
-          console.log('Found existing processes on port 8000, attempting to start anyway...');
-        }
-      });
-    }
-
     console.log('Starting PHP server with command:', phpExe, '-S', '127.0.0.1:8000');
     console.log('Working directory:', appDir);
     
@@ -308,24 +246,6 @@ function startPhpServer() {
       }
     });
 
-    // Remove the checkServerReady call since we're now using the stderr detection
-    // checkServerReady((ready) => {
-    //   isServerStarting = false;
-    //   if (ready) {
-    //     console.log('PHP server is ready, creating window...');
-    //     if (!windowCreated) {
-    //       windowCreated = true;
-    //       createWindow();
-    //     }
-    //   } else {
-    //     console.error('Failed to start PHP server');
-    //     // Show error dialog
-    //     const { dialog } = require('electron');
-    //     dialog.showErrorBox('Server Error', 'Failed to start PHP server. Please ensure PHP is installed and try again.');
-    //     app.quit();
-    //   }
-    // });
-
     // Fallback: if window not created after 10 seconds, try anyway
     setTimeout(() => {
       if (!windowCreated) {
@@ -368,8 +288,6 @@ function createWindow() {
     webPreferences: { 
       nodeIntegration: false, 
       contextIsolation: true,
-      webSecurity: false, // Allow local file access
-      allowRunningInsecureContent: true, // Allow HTTP content
       backgroundThrottling: false, // Prevent throttling when window is in background
       disableBlinkFeatures: 'Auxclick', // Prevent some focus issues
       enableBlinkFeatures: 'FocuslessSpatialNavigation' // Improve focus handling

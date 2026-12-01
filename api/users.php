@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 require __DIR__ . '/../src/db.php';
 header('Content-Type: application/json');
@@ -21,7 +22,7 @@ function json_input(): array {
 
 try {
     if ($method === 'GET') {
-        $stmt = $pdo->query('SELECT id, username, role, COALESCE(status, "active") as status, created_at FROM users ORDER BY id DESC');
+        $stmt = $pdo->query("SELECT id, username, role, COALESCE(status, 'active') as status, created_at FROM users ORDER BY id DESC");
         echo json_encode(['items' => $stmt->fetchAll()]);
         exit;
     }
@@ -94,5 +95,5 @@ try {
 } catch (Throwable $e) {
     error_log("Users API Error: " . $e->getMessage() . " in " . $e->getFile() . " on line " . $e->getLine());
     http_response_code(500);
-    echo json_encode(['error' => 'Unexpected server error', 'debug' => $e->getMessage()]);
+    echo json_encode(['error' => 'Unexpected server error']);
 }

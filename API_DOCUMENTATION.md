@@ -40,7 +40,7 @@ Login user and create session.
 ```json
 {
   "username": "admin",
-  "password": "admin123"
+  "password": "Admin@123"
 }
 ```
 

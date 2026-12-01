@@ -1,16 +1,13 @@
 <?php
 declare(strict_types=1);
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 require __DIR__ . '/../src/db.php';
 header('Content-Type: application/json');
 
-// Debug session info
-error_log("Analytics API - Session user_id: " . ($_SESSION['user_id'] ?? 'not set'));
-error_log("Analytics API - Session role: " . ($_SESSION['role'] ?? 'not set'));
-
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     http_response_code(403);
-    echo json_encode(['error' => 'forbidden', 'debug' => 'User not logged in or not admin']);
+    echo json_encode(['error' => 'forbidden']);
     exit;
 }
 
@@ -42,8 +39,8 @@ try {
                 // Top selling products today
                 $stmt = $pdo->prepare('
                     SELECT 
-                        COALESCE(ri.product_name, p.name, "Unknown Product") as product_name,
-                        COALESCE(p.sku, "N/A") as sku,
+                        COALESCE(ri.product_name, p.name, \'Unknown Product\') as product_name,
+                        COALESCE(p.sku, \'N/A\') as sku,
                         SUM(ri.quantity) as total_sold,
                         SUM(ri.total_price) as total_revenue
                     FROM receipt_items ri
@@ -60,7 +57,7 @@ try {
                 // Sales by user today
                 $stmt = $pdo->prepare('
                     SELECT 
-                        COALESCE(created_by_username, "Unknown") as username,
+                        COALESCE(created_by_username, \'Unknown\') as username,
                         COUNT(*) as receipts_count,
                         SUM(total) as total_sales
                     FROM receipts 
@@ -74,12 +71,12 @@ try {
                 // Hourly sales pattern
                 $stmt = $pdo->prepare('
                     SELECT 
-                        strftime("%H", created_at) as hour,
+                        strftime(\'%H\', created_at) as hour,
                         COUNT(*) as receipts_count,
                         SUM(total) as total_sales
                     FROM receipts 
                     WHERE DATE(created_at) = ?
-                    GROUP BY strftime("%H", created_at)
+                    GROUP BY strftime(\'%H\', created_at)
                     ORDER BY hour
                 ');
                 $stmt->execute([$date]);
@@ -117,7 +114,7 @@ try {
                         COUNT(*) as receipts_count,
                         SUM(total) as total_sales
                     FROM receipts 
-                    WHERE strftime("%Y-%m", created_at) = ?
+                    WHERE strftime(\'%Y-%m\', created_at) = ?
                     GROUP BY DATE(created_at)
                     ORDER BY date
                 ');
@@ -183,5 +180,5 @@ try {
 } catch (Throwable $e) {
     error_log("Analytics API Error: " . $e->getMessage() . " in " . $e->getFile() . " on line " . $e->getLine());
     http_response_code(500);
-    echo json_encode(['error' => 'Unexpected server error', 'debug' => $e->getMessage()]);
+    echo json_encode(['error' => 'Unexpected server error']);
 }
