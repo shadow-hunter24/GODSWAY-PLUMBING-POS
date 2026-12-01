@@ -139,11 +139,22 @@
       </div>
       <div class="mb-3">
         <label for="login-password" class="form-label">Password</label>
-        <input id="login-password" type="password" class="form-control" autocomplete="current-password">
+        <div class="input-group">
+          <input id="login-password" type="password" class="form-control" autocomplete="current-password">
+          <button class="btn btn-outline-secondary" type="button" id="toggle-pw-btn" tabindex="-1" title="Show/hide password">
+            <i class="bi bi-eye" id="toggle-pw-icon"></i>
+          </button>
+        </div>
+        <div id="caps-warn" class="text-warning small mt-1" style="display:none;">
+          <i class="bi bi-exclamation-triangle"></i> Caps Lock is on
+        </div>
       </div>
       <div id="login-status" class="text-danger small mb-2"></div>
       <button id="login-btn" class="btn btn-primary w-100">
-        <i class="bi bi-box-arrow-in-right"></i> Sign in
+        <span id="login-btn-text"><i class="bi bi-box-arrow-in-right"></i> Sign in</span>
+        <span id="login-btn-spinner" style="display:none;">
+          <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Signing in…
+        </span>
       </button>
     </div>
   </div>
@@ -263,21 +274,49 @@
     }).catch(function () { showLogin(); });
   }
 
+  // ── show/hide password ───────────────────────────────────
+  document.getElementById('toggle-pw-btn').addEventListener('click', function () {
+    var f = $('login-password');
+    var icon = $('toggle-pw-icon');
+    if (f.type === 'password') {
+      f.type = 'text';
+      icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+      f.type = 'password';
+      icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+    f.focus();
+  });
+
+  // Caps Lock warning
+  $('login-password').addEventListener('keyup', function (e) {
+    var warn = $('caps-warn');
+    if (!warn) return;
+    warn.style.display = (e.getModifierState && e.getModifierState('CapsLock')) ? '' : 'none';
+  });
+
+  // ── login ─────────────────────────────────────────────────
+  function setLoginLoading(on) {
+    $('login-btn').disabled = on;
+    $('login-btn-text').style.display   = on ? 'none' : '';
+    $('login-btn-spinner').style.display = on ? '' : 'none';
+  }
+
   $('login-btn').addEventListener('click', function () {
     $('login-status').textContent = '';
     var username = $('login-username').value.trim();
     var password = $('login-password').value;
     if (!username || !password) { $('login-status').textContent = 'Enter username and password.'; return; }
-    $('login-btn').disabled = true;
+    setLoginLoading(true);
     apiFetch('../api/login.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username, password: password })
     }).then(function (d) {
-      $('login-btn').disabled = false;
+      setLoginLoading(false);
       if (d.ok) checkAuth(); else $('login-status').textContent = d.message || 'Login failed.';
     }).catch(function (e) {
-      $('login-btn').disabled = false;
+      setLoginLoading(false);
       $('login-status').textContent = e.message || 'Login failed.';
     });
   });
