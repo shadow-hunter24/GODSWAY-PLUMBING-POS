@@ -25,6 +25,7 @@
       { "from": "..", "to": "app", "filter": [
         "api/**",
         "index.html",
+        "mobile/**",
         "src/**",
         "config.php",
         "sql/**",
