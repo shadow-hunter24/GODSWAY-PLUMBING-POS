@@ -1,0 +1,7 @@
+{
+  "task_id": "task-estimates-feature",
+  "task_description": "Add an Estimates (quotation) feature: SQLite tables estimates/estimate_items via auto-migration, api/estimates.php (parse + CRUD), a mobile web page mobile/estimate.html for pasting scanned lists, an Estimates section with printing in index.html, PHP server bound to 0.0.0.0 for Tailscale access, and doc updates. Work is done uncommitted at current HEAD; never push; never modify the live data/stocktracker.sqlite during development (use a temp copy via STOCKTRACKER_DB_PATH).",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

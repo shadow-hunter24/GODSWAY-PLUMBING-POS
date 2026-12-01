@@ -1,0 +1,28 @@
+{
+  "project_type": "PHP 8.2 + SQLite web app served by a built-in PHP server, wrapped in an Electron 28 desktop shell; single-page vanilla-JS UI",
+  "language": "PHP 8.2, JavaScript (vanilla, inline in index.html), HTML/CSS (Bootstrap 5 local copies)",
+  "build_system": "No build system. Lint with `php -l <file>` (PHP 8.2 is on PATH). Electron side: `node --check desktop/main.js` only if that file is modified. Do NOT run the Electron app.",
+  "test_framework": "None. Verification is a manual smoke procedure: start `php -S 0.0.0.0:8000` from the repo root with `$env:STOCKTRACKER_DB_PATH` pointing at a TEMP COPY of data/stocktracker.sqlite, then curl.exe the API with a cookie jar, plus browser walkthroughs of http://localhost:8000/ and http://localhost:8000/mobile/estimate.html.",
+  "build_command": "php -l src/db.php; php -l api/estimates.php; node --check desktop/main.js (only if main.js modified)",
+  "test_command": "Smoke procedure described in .estimates-plan.md item 5 (curl login/parse/create/get/list/put/delete + browser walkthrough)",
+  "verification_instructions": "1) php -l on every changed PHP file. 2) Copy data\\stocktracker.sqlite to $env:TEMP, set STOCKTRACKER_DB_PATH to it, start `php -S 0.0.0.0:8000` in repo root (background). 3) curl.exe login (admin / Admin@123) with -c cookie jar; then parse, create, get, list, PUT status, DELETE. 4) Browser: open / and /mobile/estimate.html, log in, paste a list, match, save, print from desktop. 5) Stop the php process when done. Never commit or push; leave all changes uncommitted. Full details in .estimates-plan.md at repo root.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Windows PowerShell; use ; not && to chain. Repo root path contains spaces: c:\\Users\\AHMED MANUEL BOATENG\\Downloads\\GOD'SWAY  PLUMBING ENT (note: AHMED, not AHRED). data/stocktracker.sqlite is ALREADY dirty in git (pre-existing) - leave it alone, never stage or commit anything. curl.exe (not curl alias) for JSON. JSON body quoting: -d '{\\\"key\\\":\\\"val\\\"}'. Admin credentials: admin / Admin@123.",
+  "contribution_requirements": "Work uncommitted at current HEAD (6ce2a3c); no git add/commit/push. Auto-migration in src/db.php must be additive only. Never open the live data/stocktracker.sqlite during development - always a temp copy via STOCKTRACKER_DB_PATH. Do not run the Electron app. Do not modify desktop/main.js beyond the single spawn-bind change described in the plan.",
+  "key_patterns": "API endpoints: declare(strict_types=1); session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']); session_start(); require __DIR__.'/../src/db.php'; header('Content-Type: application/json'); guard $_SESSION['user_id'] else 401 {'error':'unauthenticated'}; json_input() helper; single-quoted SQL, bound params; Throwable catch -> error_log only + 500 {'error':'Unexpected server error'}; success = plain data payload (lists as {'items':[...]}) plus success/message keys on mutations. Product queries filter `id != 0 AND sku != 'DELETED'`. Desktop UI: data-section nav links + <div id=\"section-NAME\" class=\"content-section\">; showSection() switch loads data; apiCall() fetch wrapper at index.html ~line 2073; COMPANY_INFO constant at ~1989; printReceipt() print-window pattern at ~4111.",
+  "relevant_files": [
+    "src/db.php (modify: add estimates schema)",
+    "api/estimates.php (new)",
+    "mobile/estimate.html (new)",
+    "index.html (modify: nav, section, switch case, JS functions, receipt comment)",
+    "desktop/main.js (modify: spawn bind 0.0.0.0)",
+    "README.md (modify)",
+    "API_DOCUMENTATION.md (modify)",
+    "api/receipts.php (read as pattern)",
+    "api/users.php (read as pattern)",
+    "api/login.php / api/me.php (read: auth shapes)",
+    "api/products.php (read: LIKE search pattern)",
+    ".estimates-plan.md (full plan with DDL, endpoint signatures, line anchors)"
+  ],
+  "directory_structure": "Repo root: index.html (the whole 5,114-line SPA), api/*.php (9 endpoints), src/db.php (PDO + auto-migration), config.php (driver=sqlite, path via STOCKTRACKER_DB_PATH), data/stocktracker.sqlite (LIVE DB - do not touch), assets/ (local bootstrap css/js, logo), mobile/ (new: estimate.html), desktop/ (Electron main.js, package.json, bundled php), sql/ (legacy, unused), *.md docs at root."
+}
