@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Quick Estimate - God's Way Building &amp; Plumbing Ltd</title>
+<title>Estimate &amp; Sale - God's Way Building &amp; Plumbing Ltd</title>
 <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
 <link rel="stylesheet" href="../assets/css/bootstrap-icons.css">
 <style>
@@ -102,6 +102,56 @@
   #sale-card .sale-heading { color: var(--brand-dark); font-weight: 700; }
   #sale-card .change-display { font-size: 1.3rem; font-weight: 700; color: #1e8449; }
   #sale-card .change-display.negative { color: var(--brand-red); }
+
+  /* ── tab bar ────────────────────────────────────────────── */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1rem;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .tab-bar .tab-btn {
+    flex: 1;
+    border: none;
+    padding: 0.65rem 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--brand-dark);
+    color: rgba(255,255,255,0.5);
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-bar .tab-btn.active {
+    background: var(--brand-red);
+    color: #fff;
+  }
+  .tab-bar .tab-btn:not(.active):hover {
+    background: #2a2a4a;
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* ── POS search results ─────────────────────────────────── */
+  #pos-results {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #fff;
+  }
+  .pos-result-row {
+    padding: 0.55rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.1s;
+  }
+  .pos-result-row:last-child { border-bottom: 0; }
+  .pos-result-row:hover { background: #f8f9fa; }
 </style>
 </head>
 <body>
@@ -163,8 +213,21 @@
   </div>
 </div>
 
+<!-- ══ Tab bar (visible only when logged in) ════════════════ -->
+<div id="tab-bar" class="tab-bar container hidden" style="max-width:44rem;">
+  <button class="tab-btn active" id="tab-btn-estimate">
+    <i class="bi bi-file-earmark-text"></i> Estimate
+  </button>
+  <button class="tab-btn" id="tab-btn-sale">
+    <i class="bi bi-cart"></i> Sale
+  </button>
+</div>
+
 <!-- ══ App ═══════════════════════════════════════════════════ -->
 <div id="app" class="container hidden" style="max-width:44rem;">
+
+  <!-- ══ ESTIMATE TAB ═══════════════════════════════════════ -->
+  <div id="tab-estimate">
 
   <!-- Paste list -->
   <div class="card shadow-sm">
@@ -267,6 +330,81 @@
     </div>
   </div>
 
+  </div><!-- /tab-estimate -->
+
+  <!-- ══ SALE TAB (POS) ══════════════════════════════════════ -->
+  <div id="tab-sale" class="hidden">
+
+    <!-- Search card -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-search"></i> Find a product</h6>
+        <input id="pos-search" class="form-control" type="text"
+          placeholder="Search product name or SKU..." autocomplete="off">
+        <div id="pos-results" class="mt-2 hidden"></div>
+      </div>
+    </div>
+
+    <!-- Cart card -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-cart3"></i> Cart</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0" id="pos-cart-table">
+            <thead class="table-light">
+              <tr>
+                <th>Item</th>
+                <th style="width:70px">Qty</th>
+                <th style="width:85px">Price</th>
+                <th class="text-end" style="width:85px">Total</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="pos-cart-body">
+              <tr id="pos-cart-empty">
+                <td colspan="5" class="text-muted text-center py-3">Cart is empty. Search for a product above.</td>
+              </tr>
+            </tbody>
+            <tfoot id="pos-cart-foot" class="hidden">
+              <tr>
+                <td colspan="4" class="text-end fw-bold">Subtotal</td>
+                <td class="text-end fw-bold text-danger" id="pos-subtotal">GH₵ 0.00</td>
+              </tr>
+              <tr>
+                <td colspan="4" class="text-end fw-bold">Total</td>
+                <td class="text-end fw-bold text-danger" id="pos-total">GH₵ 0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sale card -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title"><i class="bi bi-cash-coin"></i> Complete Sale</h6>
+        <div class="mb-2">
+          <label for="pos-customer" class="form-label">Customer name <span class="text-muted small">(optional)</span></label>
+          <input id="pos-customer" class="form-control" placeholder="Walk-in Customer">
+        </div>
+        <div class="mb-2">
+          <label for="pos-cash" class="form-label fw-semibold">Cash received (GH&#x20B5;)</label>
+          <input id="pos-cash" type="number" min="0" step="0.01" class="form-control form-control-lg" placeholder="0.00">
+        </div>
+        <div class="mb-3 p-2 border rounded bg-light">
+          <div class="text-muted small mb-1">Change due</div>
+          <div id="pos-change" class="change-display" style="font-size:1.3rem;font-weight:700;color:#1e8449;">GH&#x20B5; 0.00</div>
+        </div>
+        <div id="pos-status" class="small mb-2" style="min-height:1.4rem"></div>
+        <button id="pos-submit-btn" class="btn btn-primary w-100">
+          <i class="bi bi-cart-check"></i> Complete Sale
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /tab-sale -->
+
 </div><!-- /app -->
 
 <script>
@@ -337,6 +475,7 @@
   // ── auth ─────────────────────────────────────────────────
   function showLogin(msg) {
     $('app').classList.add('hidden');
+    $('tab-bar').classList.add('hidden');
     $('login-card').classList.remove('hidden');
     $('logout-btn').classList.add('hidden');
     $('current-user').textContent = 'Not signed in';
@@ -347,8 +486,10 @@
     currentUser = user;
     $('login-card').classList.add('hidden');
     $('app').classList.remove('hidden');
+    $('tab-bar').classList.remove('hidden');
     $('logout-btn').classList.remove('hidden');
     $('current-user').textContent = user.username + ' (' + user.role + ')';
+    showTab('estimate');
     loadCompanySettings();
     loadRecent();
   }
@@ -917,6 +1058,228 @@
   });
 
   checkAuth();
+
+  // ── Tab switching ─────────────────────────────────────────
+  function showTab(name) {
+    var tabs = ['estimate', 'sale'];
+    tabs.forEach(function (t) {
+      var el = $('tab-' + t);
+      var btn = $('tab-btn-' + t);
+      if (el) {
+        if (t === name) { el.classList.remove('hidden'); } else { el.classList.add('hidden'); }
+      }
+      if (btn) {
+        if (t === name) { btn.classList.add('active'); } else { btn.classList.remove('active'); }
+      }
+    });
+  }
+
+  $('tab-btn-estimate').addEventListener('click', function () { showTab('estimate'); });
+  $('tab-btn-sale').addEventListener('click',     function () { showTab('sale'); });
+
+  // ── POS (direct sale) ─────────────────────────────────────
+  var posCart = [];
+  var posSearchTimer = null;
+
+  $('pos-search').addEventListener('input', function () {
+    clearTimeout(posSearchTimer);
+    posSearchTimer = setTimeout(posSearch, 300);
+  });
+
+  function posSearch() {
+    var val = $('pos-search').value.trim();
+    var resultsEl = $('pos-results');
+    if (!val) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); return; }
+    apiFetch('../api/products.php?q=' + encodeURIComponent(val) + '&limit=10')
+      .then(function (d) {
+        var items = d.items || d.products || (Array.isArray(d) ? d : []);
+        resultsEl.innerHTML = '';
+        if (!items.length) {
+          resultsEl.innerHTML = '<div class="pos-result-row text-muted small">No products found.</div>';
+          resultsEl.classList.remove('hidden');
+          return;
+        }
+        items.forEach(function (p) {
+          var row = document.createElement('div');
+          row.className = 'pos-result-row';
+          row.innerHTML =
+            '<div class="fw-semibold small">' + esc(p.name) + '</div>' +
+            '<div class="text-muted" style="font-size:0.75rem">SKU: ' + esc(p.sku || '—') +
+            ' &bull; ' + money(p.unit_price || p.price || 0) + '</div>';
+          row.addEventListener('click', function () {
+            posAddToCart(p);
+            $('pos-search').value = '';
+            resultsEl.innerHTML = '';
+            resultsEl.classList.add('hidden');
+          });
+          resultsEl.appendChild(row);
+        });
+        resultsEl.classList.remove('hidden');
+      })
+      .catch(function () {
+        $('pos-results').innerHTML = '<div class="pos-result-row text-danger small">Search failed.</div>';
+        $('pos-results').classList.remove('hidden');
+      });
+  }
+
+  function posAddToCart(product) {
+    var id = product.id || product.product_id;
+    for (var i = 0; i < posCart.length; i++) {
+      if (posCart[i].id === id) {
+        posCart[i].qty += 1;
+        posRenderCart();
+        return;
+      }
+    }
+    posCart.push({
+      id:         id,
+      name:       product.name,
+      sku:        product.sku || '',
+      unit_price: parseFloat(product.unit_price || product.price || 0),
+      qty:        1
+    });
+    posRenderCart();
+  }
+
+  function posRenderCart() {
+    var tbody = $('pos-cart-body');
+    var foot  = $('pos-cart-foot');
+    var empty = $('pos-cart-empty');
+    tbody.innerHTML = '';
+    if (!posCart.length) {
+      tbody.appendChild(empty || (function () {
+        var tr = document.createElement('tr');
+        tr.id = 'pos-cart-empty';
+        tr.innerHTML = '<td colspan="5" class="text-muted text-center py-3">Cart is empty. Search for a product above.</td>';
+        return tr;
+      })());
+      if (foot) foot.classList.add('hidden');
+      posUpdateChange();
+      return;
+    }
+    posCart.forEach(function (item, i) {
+      var lt = item.qty * item.unit_price;
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="small"><div class="fw-semibold">' + esc(item.name) + '</div>' +
+        (item.sku ? '<div class="text-muted" style="font-size:0.72rem">SKU: ' + esc(item.sku) + '</div>' : '') +
+        '</td>' +
+        '<td><input type="number" min="1" step="1" value="' + item.qty + '" ' +
+          'class="form-control form-control-sm" data-pos-qty="' + i + '"></td>' +
+        '<td class="small">' + money(item.unit_price) + '</td>' +
+        '<td class="text-end fw-semibold text-danger small" data-pos-lt="' + i + '">' + money(lt) + '</td>' +
+        '<td><button class="btn btn-sm btn-outline-danger py-0 px-1" data-pos-remove="' + i + '" title="Remove">' +
+          '<i class="bi bi-x-lg"></i></button></td>';
+      tbody.appendChild(tr);
+    });
+    // Wire qty changes
+    tbody.querySelectorAll('input[data-pos-qty]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var idx = parseInt(inp.getAttribute('data-pos-qty'), 10);
+        var v = Math.max(1, parseInt(inp.value, 10) || 1);
+        posCart[idx].qty = v;
+        posRenderCart();
+      });
+    });
+    // Wire remove buttons
+    tbody.querySelectorAll('button[data-pos-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = parseInt(btn.getAttribute('data-pos-remove'), 10);
+        posCart.splice(idx, 1);
+        posRenderCart();
+      });
+    });
+    if (foot) foot.classList.remove('hidden');
+    posUpdateChange();
+  }
+
+  function posCartTotal() {
+    return posCart.reduce(function (sum, item) { return sum + item.qty * item.unit_price; }, 0);
+  }
+
+  function posUpdateChange() {
+    var total  = posCartTotal();
+    var cash   = parseFloat($('pos-cash').value) || 0;
+    var change = cash - total;
+    var el     = $('pos-change');
+    el.textContent = money(change);
+    if (change < 0) { el.style.color = 'var(--brand-red)'; } else { el.style.color = '#1e8449'; }
+    var subEl = $('pos-subtotal');
+    var totEl = $('pos-total');
+    if (subEl) subEl.textContent = money(total);
+    if (totEl) totEl.textContent = money(total);
+  }
+
+  $('pos-cash').addEventListener('input', posUpdateChange);
+
+  $('pos-submit-btn').addEventListener('click', function () {
+    var statusEl = $('pos-status');
+    statusEl.className = 'small mb-2 text-danger';
+    statusEl.textContent = '';
+
+    if (!posCart.length) {
+      statusEl.textContent = 'Cart is empty. Add at least one product.';
+      return;
+    }
+
+    var total    = posCartTotal();
+    var cashVal  = parseFloat($('pos-cash').value) || 0;
+    var cash     = cashVal > 0 ? cashVal : total;
+    var change   = Math.max(0, cash - total);
+
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm   = String(d.getMonth() + 1).padStart(2, '0');
+    var dd   = String(d.getDate()).padStart(2, '0');
+    var hh   = String(d.getHours()).padStart(2, '0');
+    var min  = String(d.getMinutes()).padStart(2, '0');
+    var invoiceNumber = 'MOB-' + yyyy + mm + dd + '-' + hh + min;
+
+    var customerName = ($('pos-customer').value.trim()) || 'Walk-in Customer';
+
+    var payload = {
+      invoice_number:      invoiceNumber,
+      customer_name:       customerName,
+      dealer_name:         '',
+      company_name:        companySettings.name,
+      company_location:    companySettings.location,
+      cash_received:       cash,
+      change_amount:       change,
+      created_by_username: (currentUser && currentUser.username) ? currentUser.username : '',
+      items: posCart.map(function (item) {
+        return {
+          product_id:   item.id,
+          product_name: item.name,
+          quantity:     item.qty,
+          unit_price:   item.unit_price
+        };
+      })
+    };
+
+    $('pos-submit-btn').disabled = true;
+    apiFetch('../api/receipts.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (data) {
+      $('pos-submit-btn').disabled = false;
+      statusEl.className = 'small mb-2 text-success fw-semibold';
+      statusEl.textContent = '\u2713 Sale complete! Invoice: ' + invoiceNumber +
+        ' — Change due: ' + money(change);
+      posCart = [];
+      posRenderCart();
+      $('pos-search').value = '';
+      $('pos-results').innerHTML = '';
+      $('pos-results').classList.add('hidden');
+      $('pos-customer').value = '';
+      $('pos-cash').value = '';
+    }).catch(function (e) {
+      $('pos-submit-btn').disabled = false;
+      statusEl.className = 'small mb-2 text-danger';
+      statusEl.textContent = e.message || 'Sale failed. Please try again.';
+    });
+  });
+
 })();
 </script>
 </body>
