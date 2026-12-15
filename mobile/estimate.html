@@ -111,8 +111,8 @@
   <div class="brand-strip">
     <img src="../assets/logo.jpeg" alt="Logo" onerror="this.style.display='none'">
     <div>
-      <div class="brand-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
-      <div class="brand-sub">Dealers In: Plumbing Materials &amp; Services</div>
+      <div class="brand-name" id="mob-co-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
+      <div class="brand-sub" id="mob-co-sub">Dealers In: Plumbing Materials &amp; Services</div>
     </div>
   </div>
   <div class="user-strip">
@@ -129,9 +129,9 @@
   <div class="card shadow">
     <div class="card-header">
       <img src="../assets/logo.jpeg" alt="Logo" onerror="this.style.display='none'"><br>
-      <div class="co-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
-      <div class="co-sub">Dealers In: Plumbing Materials &amp; Plumbing Services</div>
-      <div class="co-sub mt-1">Nkawkaw — TEL: 0246 227 979 / 0246 227 981</div>
+      <div class="co-name" id="mob-login-co-name">GOD'S WAY BUILDING &amp; PLUMBING LTD.</div>
+      <div class="co-sub" id="mob-login-co-sub">Dealers In: Plumbing Materials &amp; Plumbing Services</div>
+      <div class="co-sub mt-1" id="mob-login-co-contact">Nkawkaw — TEL: 0246 227 979 / 0246 227 981</div>
     </div>
     <div class="card-body">
       <h6 class="card-title mb-1">Sign in to Quick Estimate</h6>
@@ -279,6 +279,35 @@
   var recentExpanded = null;
   var currentUser = null;
   var currentSaleEstimateId = null;
+  var companySettings = {
+    name:     "GOD'S WAY BUILDING & PLUMBING LTD.",
+    subtitle: 'Dealers In: Plumbing Materials and Plumbing Services',
+    location: 'Location: Nkawkaw Opposite Unity Oil, Savings & Loan Ltd.',
+    phone:    'TEL: 0246 227 979 / 0246 227 981'
+  };
+
+  function loadCompanySettings() {
+    fetch('../api/settings.php')
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function(s) {
+        if (s.company_name)     companySettings.name     = s.company_name;
+        if (s.company_subtitle) companySettings.subtitle = s.company_subtitle;
+        if (s.company_location) companySettings.location = s.company_location;
+        if (s.company_phone)    companySettings.phone    = s.company_phone;
+
+        var n  = document.getElementById('mob-co-name');
+        var sb = document.getElementById('mob-co-sub');
+        var ln = document.getElementById('mob-login-co-name');
+        var ls = document.getElementById('mob-login-co-sub');
+        var lc = document.getElementById('mob-login-co-contact');
+        if (n)  n.textContent  = companySettings.name;
+        if (sb) sb.textContent = companySettings.subtitle;
+        if (ln) ln.textContent = companySettings.name;
+        if (ls) ls.textContent = companySettings.subtitle;
+        if (lc) lc.textContent = companySettings.phone;
+      })
+      .catch(function() { /* 401 before login — use hardcoded defaults, reload after auth */ });
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -320,6 +349,7 @@
     $('app').classList.remove('hidden');
     $('logout-btn').classList.remove('hidden');
     $('current-user').textContent = user.username + ' (' + user.role + ')';
+    loadCompanySettings();
     loadRecent();
   }
 
@@ -842,8 +872,8 @@
       invoice_number:   formatInvoiceNumber(),
       customer_name:    customerName,
       dealer_name:      '',
-      company_name:     customerName,
-      company_location: '',
+      company_name:     companySettings.name,
+      company_location: companySettings.location,
       cash_received:    cash,
       change_amount:    change,
       created_by_username: (currentUser && currentUser.username) ? currentUser.username : '',

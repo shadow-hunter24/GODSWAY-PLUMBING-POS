@@ -164,6 +164,26 @@ function ensure_sqlite_initialized(PDO $pdo, string $dbFile): void {
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_estimate_items_estimate_id ON estimate_items(estimate_id)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_estimates_created_at ON estimates(created_at)');
 
+    // Settings — key/value store for company info and other configuration
+    $pdo->exec('CREATE TABLE IF NOT EXISTS settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL DEFAULT \'\'
+    )');
+
+    // Seed default company settings (INSERT OR IGNORE so existing values are preserved)
+    $defaults = [
+        'company_name'     => "GOD'S WAY BUILDING & PLUMBING LTD.",
+        'company_subtitle' => 'Dealers In: Plumbing Materials and Plumbing Services',
+        'company_location' => 'Location: Nkawkaw Opposite Unity Oil, Savings & Loan Ltd.',
+        'company_phone'    => 'TEL: 0246 227 979 / 0246 227 981',
+        'company_email'    => '',
+        'company_website'  => '',
+    ];
+    $ins = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+    foreach ($defaults as $k => $v) {
+        $ins->execute([$k, $v]);
+    }
+
     // Users
     $pdo->exec('CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

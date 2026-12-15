@@ -5054,16 +5054,23 @@ Tee 3&quot;, 14.00, 20"></textarea>
     // Company settings management
     async function loadCompanySettings() {
       try {
-        // For now, load from the current COMPANY_INFO object
-        // In a real implementation, this would come from a database/API
+        const settings = await apiCall('api/settings.php');
+        // Update in-memory COMPANY_INFO so receipts/estimates print correctly this session
+        if (settings.company_name)     COMPANY_INFO.name     = settings.company_name;
+        if (settings.company_subtitle) COMPANY_INFO.subtitle = settings.company_subtitle;
+        if (settings.company_location) COMPANY_INFO.location = settings.company_location;
+        if (settings.company_phone)    COMPANY_INFO.phone    = settings.company_phone;
+        if (settings.company_email)    COMPANY_INFO.email    = settings.company_email;
+        if (settings.company_website)  COMPANY_INFO.website  = settings.company_website;
+
         const form = document.getElementById('form-company-settings');
-        form.querySelector('input[name="company_name"]').value = COMPANY_INFO.name;
+        form.querySelector('input[name="company_name"]').value     = COMPANY_INFO.name;
         form.querySelector('input[name="company_subtitle"]').value = COMPANY_INFO.subtitle;
         form.querySelector('input[name="company_location"]').value = COMPANY_INFO.location;
-        form.querySelector('input[name="company_phone"]').value = COMPANY_INFO.phone;
-        form.querySelector('input[name="company_email"]').value = COMPANY_INFO.email || '';
-        form.querySelector('input[name="company_website"]').value = COMPANY_INFO.website || '';
-        
+        form.querySelector('input[name="company_phone"]').value    = COMPANY_INFO.phone;
+        form.querySelector('input[name="company_email"]').value    = COMPANY_INFO.email || '';
+        form.querySelector('input[name="company_website"]').value  = COMPANY_INFO.website || '';
+
         updateCompanyPreview();
       } catch (error) {
         console.error('Failed to load company settings:', error);
@@ -5764,20 +5771,32 @@ Tee 3&quot;, 14.00, 20"></textarea>
         e.preventDefault();
         const formData = new FormData(this);
         const companyData = Object.fromEntries(formData);
-        
+
         try {
-          // Update the COMPANY_INFO object (in a real app, this would save to database)
-          COMPANY_INFO.name = companyData.company_name;
+          await apiCall('api/settings.php', {
+            method: 'POST',
+            body: JSON.stringify({
+              company_name:     companyData.company_name,
+              company_subtitle: companyData.company_subtitle,
+              company_location: companyData.company_location,
+              company_phone:    companyData.company_phone,
+              company_email:    companyData.company_email,
+              company_website:  companyData.company_website,
+            })
+          });
+
+          // Also update in-memory COMPANY_INFO so receipts/estimates reflect changes immediately
+          COMPANY_INFO.name     = companyData.company_name;
           COMPANY_INFO.subtitle = companyData.company_subtitle;
           COMPANY_INFO.location = companyData.company_location;
-          COMPANY_INFO.phone = companyData.company_phone;
-          COMPANY_INFO.email = companyData.company_email;
-          COMPANY_INFO.website = companyData.company_website;
-          
+          COMPANY_INFO.phone    = companyData.company_phone;
+          COMPANY_INFO.email    = companyData.company_email;
+          COMPANY_INFO.website  = companyData.company_website;
+
           updateCompanyPreview();
-          alert('Company information updated successfully!\\n\\nNote: Changes will be reflected in new receipts.');
+          alert('Company information saved successfully!\n\nChanges will be reflected on all devices immediately.');
         } catch (error) {
-          alert('Failed to update company information: ' + error.message);
+          alert('Failed to save company information: ' + error.message);
         }
       });
       
