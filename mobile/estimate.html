@@ -372,7 +372,7 @@
         var selectorHtml = '';
         if (candidates.length > 1) {
           var opts = candidates.map(function(c) {
-            return '<option value="' + c.id + '" data-price="' + c.unit_price + '" data-name="' + esc(c.name) + '" data-sku="' + esc(c.sku) + '"' +
+            return '<option value="' + c.id + '"' +
               (c.id === m.id ? ' selected' : '') + '>' +
               esc(c.name) + ' — GH₵' + Number(c.unit_price).toFixed(2) +
               ' [' + esc(c.sku) + '] (' + c.confidence + '%)' +
@@ -428,28 +428,32 @@
     host.querySelectorAll('select[data-selector]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         var idx = parseInt(sel.getAttribute('data-selector'), 10);
-        var chosen = sel.options[sel.selectedIndex];
-        var newPrice = parseFloat(chosen.getAttribute('data-price')) || 0;
-        var newName  = chosen.getAttribute('data-name') || '';
-        var newSku   = chosen.getAttribute('data-sku')  || '';
-        var newId    = parseInt(chosen.value, 10);
+        var selectedId = parseInt(sel.value, 10);
+
+        // Look up the chosen candidate from the lines[] data (not from DOM attributes)
+        var candidates = lines[idx].candidates || [];
+        var chosen = null;
+        for (var c = 0; c < candidates.length; c++) {
+          if (candidates[c].id === selectedId) { chosen = candidates[c]; break; }
+        }
+        if (!chosen) return;
 
         // Update the lines[] entry so save() reads the right product
         lines[idx].match = {
-          id:         newId,
-          name:       newName,
-          sku:        newSku,
-          unit_price: newPrice,
-          confidence: parseInt(chosen.textContent.match(/\((\d+)%\)/)?.[1] || '0', 10)
+          id:         chosen.id,
+          name:       chosen.name,
+          sku:        chosen.sku,
+          unit_price: chosen.unit_price,
+          confidence: chosen.confidence
         };
 
         // Reflect in the visible row
         var nameEl  = document.querySelector('[data-matched-name="' + idx + '"]');
         var skuEl   = document.querySelector('[data-matched-sku="'  + idx + '"]');
         var priceEl = document.querySelector('input[data-price="'   + idx + '"]');
-        if (nameEl)  nameEl.textContent  = newName;
-        if (skuEl)   skuEl.textContent   = 'SKU: ' + (newSku || '—');
-        if (priceEl) { priceEl.value = newPrice.toFixed(2); }
+        if (nameEl)  nameEl.textContent  = chosen.name;
+        if (skuEl)   skuEl.textContent   = 'SKU: ' + (chosen.sku || '—');
+        if (priceEl) priceEl.value       = Number(chosen.unit_price).toFixed(2);
         updateTotal();
       });
     });
