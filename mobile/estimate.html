@@ -364,14 +364,36 @@
       row.className = 'line-row';
       if (line.match) {
         var m = line.match;
+        var candidates = line.candidates || [];
         var conf = Math.round(line.confidence || 0);
         var confClass = conf >= 80 ? 'text-bg-success' : conf >= 50 ? 'text-bg-warning' : 'text-bg-danger';
+
+        // Build candidate dropdown if more than one option found
+        var selectorHtml = '';
+        if (candidates.length > 1) {
+          var opts = candidates.map(function(c) {
+            return '<option value="' + c.id + '" data-price="' + c.unit_price + '" data-name="' + esc(c.name) + '" data-sku="' + esc(c.sku) + '"' +
+              (c.id === m.id ? ' selected' : '') + '>' +
+              esc(c.name) + ' — GH₵' + Number(c.unit_price).toFixed(2) +
+              ' [' + esc(c.sku) + '] (' + c.confidence + '%)' +
+              '</option>';
+          }).join('');
+          selectorHtml =
+            '<div class="mb-1">' +
+            '<label class="form-label small mb-0 text-muted">Select correct product</label>' +
+            '<select class="form-select form-select-sm" data-selector="' + i + '">' + opts + '</select>' +
+            '</div>';
+        }
+
         row.innerHTML =
           '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
-          ' <span class="badge ' + confClass + '">' + conf + '%</span></div>' +
+          ' <span class="badge ' + confClass + '">' + conf + '%</span>' +
+          (candidates.length > 1 ? ' <span class="badge text-bg-info"><i class="bi bi-list-ul"></i> ' + candidates.length + ' options</span>' : '') +
+          '</div>' +
+          selectorHtml +
           '<div class="row g-2 align-items-end">' +
-          '<div class="col-12"><div class="fw-semibold">' + esc(m.name) + '</div>' +
-          '<div class="text-muted small">SKU: ' + esc(m.sku || '—') + '</div></div>' +
+          '<div class="col-12"><div class="fw-semibold" data-matched-name="' + i + '">' + esc(m.name) + '</div>' +
+          '<div class="text-muted small" data-matched-sku="' + i + '">SKU: ' + esc(m.sku || '—') + '</div></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Qty</label>' +
           '<input type="number" min="1" step="1" value="' + (line.qty || 1) + '" data-qty="' + i + '" class="form-control"></div>' +
           '<div class="col-4"><label class="form-label small mb-0">Unit price</label>' +
@@ -400,6 +422,36 @@
 
     host.querySelectorAll('input[data-qty],input[data-price]').forEach(function (inp) {
       inp.addEventListener('input', updateTotal);
+    });
+
+    // Candidate selector: when staff picks a different product, update name/SKU/price
+    host.querySelectorAll('select[data-selector]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var idx = parseInt(sel.getAttribute('data-selector'), 10);
+        var chosen = sel.options[sel.selectedIndex];
+        var newPrice = parseFloat(chosen.getAttribute('data-price')) || 0;
+        var newName  = chosen.getAttribute('data-name') || '';
+        var newSku   = chosen.getAttribute('data-sku')  || '';
+        var newId    = parseInt(chosen.value, 10);
+
+        // Update the lines[] entry so save() reads the right product
+        lines[idx].match = {
+          id:         newId,
+          name:       newName,
+          sku:        newSku,
+          unit_price: newPrice,
+          confidence: parseInt(chosen.textContent.match(/\((\d+)%\)/)?.[1] || '0', 10)
+        };
+
+        // Reflect in the visible row
+        var nameEl  = document.querySelector('[data-matched-name="' + idx + '"]');
+        var skuEl   = document.querySelector('[data-matched-sku="'  + idx + '"]');
+        var priceEl = document.querySelector('input[data-price="'   + idx + '"]');
+        if (nameEl)  nameEl.textContent  = newName;
+        if (skuEl)   skuEl.textContent   = 'SKU: ' + (newSku || '—');
+        if (priceEl) { priceEl.value = newPrice.toFixed(2); }
+        updateTotal();
+      });
     });
     updateTotal();
   }

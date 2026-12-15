@@ -22,23 +22,23 @@ function matchable_products(PDO $pdo): array {
 }
 
 // Best fuzzy match for a single line of pasted text against the product list.
-// Order: exact SKU, full-line name LIKE, longest-token name LIKE; ranked with similar_text.
-function find_product_match(string $line, array $products): ?array {
+// Returns up to $limit ranked candidates so the caller can present a choice.
+// Order: exact SKU (confidence 100), full-name LIKE, longest-token fallback; ranked with similar_text.
+function find_product_matches(string $line, array $products, int $limit = 5): array {
     $line = trim($line);
-    if ($line === '') return null;
+    if ($line === '') return [];
     $lower = mb_strtolower($line, 'UTF-8');
 
-    // (a) exact SKU match
+    // (a) exact SKU match — return immediately as the only candidate at 100%
     foreach ($products as $p) {
         if (mb_strtolower((string)$p['sku'], 'UTF-8') === $lower) {
-            return ['product' => $p, 'confidence' => 100];
+            return [['product' => $p, 'confidence' => 100]];
         }
     }
 
     $candidates = [];
 
     // (b) whole-line name LIKE
-    $like = '%' . $line . '%';
     foreach ($products as $p) {
         if (stripos((string)$p['name'], $line) !== false) {
             $candidates[] = $p;
@@ -61,18 +61,21 @@ function find_product_match(string $line, array $products): ?array {
         }
     }
 
-    if (count($candidates) === 0) return null;
+    if (count($candidates) === 0) return [];
 
-    // Rank with similar_text
-    $best = null;
-    $bestPct = 0;
+    // Rank all candidates with similar_text, deduplicate by id
+    $scored = [];
+    $seen = [];
     foreach ($candidates as $p) {
+        $id = (int)$p['id'];
+        if (isset($seen[$id])) continue;
+        $seen[$id] = true;
         $pct = 0;
         similar_text($lower, mb_strtolower((string)$p['name'], 'UTF-8'), $pct);
-        if ($pct > $bestPct) { $bestPct = $pct; $best = $p; }
+        $scored[] = ['product' => $p, 'confidence' => (int)round($pct)];
     }
-    if ($best === null) return null;
-    return ['product' => $best, 'confidence' => (int)round($bestPct)];
+    usort($scored, fn($a, $b) => $b['confidence'] <=> $a['confidence']);
+    return array_slice($scored, 0, $limit);
 }
 
 try {
@@ -102,22 +105,26 @@ try {
                         if ($q > 0 && $q <= 9999) { $qty = $q; $line = trim($m2[1]); }
                     }
                 }
-                $found = find_product_match($line, $products);
-                if ($found !== null) {
-                    $p = $found['product'];
+                $found = find_product_matches($line, $products);
+                if (count($found) > 0) {
+                    $best = $found[0];
+                    $p = $best['product'];
+                    $candidates = array_map(fn($c) => [
+                        'id'         => (int)$c['product']['id'],
+                        'name'       => (string)$c['product']['name'],
+                        'sku'        => (string)$c['product']['sku'],
+                        'unit_price' => (float)$c['product']['unit_price'],
+                        'confidence' => $c['confidence'],
+                    ], $found);
                     $lines[] = [
-                        'raw' => $rawLine,
-                        'qty' => $qty,
-                        'match' => [
-                            'id' => (int)$p['id'],
-                            'name' => (string)$p['name'],
-                            'sku' => (string)$p['sku'],
-                            'unit_price' => (float)$p['unit_price'],
-                        ],
-                        'confidence' => $found['confidence'],
+                        'raw'        => $rawLine,
+                        'qty'        => $qty,
+                        'match'      => $candidates[0],       // best match, pre-selected
+                        'candidates' => $candidates,          // full ranked list for dropdown
+                        'confidence' => $best['confidence'],
                     ];
                 } else {
-                    $lines[] = ['raw' => $rawLine, 'qty' => $qty, 'match' => null, 'confidence' => 0];
+                    $lines[] = ['raw' => $rawLine, 'qty' => $qty, 'match' => null, 'candidates' => [], 'confidence' => 0];
                 }
             }
             echo json_encode(['success' => true, 'lines' => $lines]);
