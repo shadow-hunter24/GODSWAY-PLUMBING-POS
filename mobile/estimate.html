@@ -99,6 +99,9 @@
   #recent-list .estimate-row:hover { background: #f8f9fa; }
   .estimate-detail { background: #fff; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 0.75rem; }
   .hidden { display: none; }
+  #sale-card .sale-heading { color: var(--brand-dark); font-weight: 700; }
+  #sale-card .change-display { font-size: 1.3rem; font-weight: 700; color: #1e8449; }
+  #sale-card .change-display.negative { color: var(--brand-red); }
 </style>
 </head>
 <body>
@@ -216,6 +219,54 @@
     </div>
   </div>
 
+  <!-- Sale confirmation card (hidden until Sell is tapped) -->
+  <div id="sale-card" class="card shadow-sm hidden">
+    <div class="card-body">
+      <h6 class="sale-heading mb-1"><i class="bi bi-cart-check"></i> Complete Sale</h6>
+      <div id="sale-heading-detail" class="text-muted small mb-3"></div>
+      <div class="table-responsive mb-2">
+        <table class="table table-sm align-middle mb-0" id="sale-items-table">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th style="width:70px">Qty</th>
+              <th style="width:90px">Unit Price</th>
+              <th class="text-end" style="width:90px">Total</th>
+            </tr>
+          </thead>
+          <tbody id="sale-items-body"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-end fw-bold">Subtotal</td>
+              <td class="text-end fw-bold text-danger" id="sale-subtotal">GH₵ 0.00</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="text-end fw-bold">Total</td>
+              <td class="text-end fw-bold text-danger" id="sale-total">GH₵ 0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="mb-3">
+        <label for="sale-cash" class="form-label fw-semibold">Cash received (GH₵)</label>
+        <input id="sale-cash" type="number" min="0" step="0.01" class="form-control form-control-lg" placeholder="0.00">
+      </div>
+      <div class="mb-3 p-2 border rounded bg-light">
+        <div class="text-muted small mb-1">Change due</div>
+        <div id="sale-change" class="change-display">GH₵ 0.00</div>
+      </div>
+      <div id="sale-status" class="small mb-2" style="min-height:1.4rem"></div>
+      <div class="d-flex gap-2">
+        <button id="sale-submit-btn" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-cart-check"></i> Complete Sale
+        </button>
+        <button id="sale-cancel-btn" class="btn btn-secondary">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div><!-- /app -->
 
 <script>
@@ -223,8 +274,11 @@
   'use strict';
 
   var API = '../api/estimates.php';
+  var RECEIPTS_API = '../api/receipts.php';
   var lines = [];
   var recentExpanded = null;
+  var currentUser = null;
+  var currentSaleEstimateId = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -261,6 +315,7 @@
   }
 
   function showApp(user) {
+    currentUser = user;
     $('login-card').classList.add('hidden');
     $('app').classList.remove('hidden');
     $('logout-btn').classList.remove('hidden');
@@ -539,11 +594,15 @@
       list.forEach(function (est) {
         var row = document.createElement('div');
         row.className = 'estimate-row border rounded p-2 mb-2';
-        var badgeColor = est.status === 'printed' ? 'secondary' : 'danger';
+        var badgeColor = est.status === 'printed' ? 'secondary' : est.status === 'sold' ? 'success' : 'danger';
+        var showSell = (est.status === 'draft' || est.status === 'printed');
         row.innerHTML =
           '<div class="d-flex justify-content-between align-items-center">' +
           '<strong>' + esc(est.estimate_number) + '</strong>' +
-          '<span class="fw-bold text-danger">' + money(est.total) + '</span></div>' +
+          '<div class="d-flex align-items-center gap-2">' +
+          '<span class="fw-bold text-danger">' + money(est.total) + '</span>' +
+          (showSell ? '<button class="btn btn-success btn-sm sell-btn" data-est-id="' + est.id + '" title="Sell this estimate"><i class="bi bi-cart"></i> Sell</button>' : '') +
+          '</div></div>' +
           '<div class="d-flex justify-content-between text-muted small">' +
           '<span>' + esc(est.customer_name || '—') + '</span>' +
           '<span class="badge text-bg-' + badgeColor + '">' + esc(est.status) + '</span></div>' +
@@ -551,6 +610,15 @@
           esc((est.created_at || '').replace('T', ' ').substring(0, 16)) +
           (est.created_by_username ? ' &bull; ' + esc(est.created_by_username) : '') +
           '</div>';
+
+        // Sell button click
+        var sellBtn = row.querySelector('.sell-btn');
+        if (sellBtn) {
+          sellBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openSaleCard(est.id);
+          });
+        }
 
         row.addEventListener('click', function () {
           if (recentExpanded === est.id) {
@@ -587,6 +655,236 @@
       $('recent-list').innerHTML = '<div class="text-danger small">Could not load recent estimates.</div>';
     });
   }
+
+  // ── sale card helpers ─────────────────────────────────────
+  function mainSections() {
+    // Returns the cards to hide while sale card is visible
+    return [
+      document.querySelector('.card.shadow-sm'),           // paste-list card (first card in #app)
+      $('review-card'),
+      document.querySelector('#app .card.shadow-sm:nth-child(3)') // customer-details card
+    ];
+  }
+
+  function hideSectionsForSale() {
+    // Hide paste-list card, review-card, and customer-details card
+    var appCards = document.querySelectorAll('#app > .card');
+    // appCards[0] = paste-list, appCards[1] = review-card (may be hidden),
+    // appCards[2] = customer-details, appCards[3] = recent estimates, appCards[4] = sale-card
+    for (var i = 0; i < appCards.length; i++) {
+      if (appCards[i].id !== 'sale-card') {
+        appCards[i].setAttribute('data-sale-hidden', appCards[i].classList.contains('hidden') ? '1' : '0');
+        appCards[i].classList.add('hidden');
+      }
+    }
+  }
+
+  function showSectionsAfterSale() {
+    var appCards = document.querySelectorAll('#app > .card');
+    for (var i = 0; i < appCards.length; i++) {
+      if (appCards[i].id !== 'sale-card') {
+        var wasHidden = appCards[i].getAttribute('data-sale-hidden');
+        if (wasHidden === '0') {
+          appCards[i].classList.remove('hidden');
+        }
+        appCards[i].removeAttribute('data-sale-hidden');
+      }
+    }
+  }
+
+  function formatInvoiceNumber() {
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    var hh = String(d.getHours()).padStart(2, '0');
+    var min = String(d.getMinutes()).padStart(2, '0');
+    return 'MOB-' + yyyy + mm + dd + '-' + hh + min;
+  }
+
+  function recalcSaleTotal() {
+    var tbody = $('sale-items-body');
+    if (!tbody) return 0;
+    var rows = tbody.querySelectorAll('tr[data-sale-row]');
+    var total = 0;
+    rows.forEach(function (tr) {
+      var qtyEl   = tr.querySelector('input[data-sale-qty]');
+      var priceEl = tr.querySelector('input[data-sale-price]');
+      var qty     = Math.max(0, parseInt((qtyEl   ? qtyEl.value   : '0'), 10) || 0);
+      var price   = Math.max(0, parseFloat(priceEl ? priceEl.value : '0') || 0);
+      var lt = qty * price;
+      total += lt;
+      var ltEl = tr.querySelector('[data-sale-linetotal]');
+      if (ltEl) ltEl.textContent = money(lt);
+    });
+    $('sale-subtotal').textContent = money(total);
+    $('sale-total').textContent    = money(total);
+    return total;
+  }
+
+  function recalcChange() {
+    var total    = recalcSaleTotal();
+    var cash     = Math.max(0, parseFloat($('sale-cash').value) || 0);
+    var change   = cash - total;
+    var el       = $('sale-change');
+    el.textContent = money(change);
+    if (change < 0) {
+      el.classList.add('negative');
+    } else {
+      el.classList.remove('negative');
+    }
+  }
+
+  function openSaleCard(estimateId) {
+    $('sale-status').textContent = '';
+    $('sale-status').className = 'small mb-2';
+    $('sale-items-body').innerHTML = '<tr><td colspan="4" class="text-muted">Loading…</td></tr>';
+    $('sale-heading-detail').textContent = '';
+    $('sale-cash').value = '';
+    $('sale-change').textContent = 'GH₵ 0.00';
+    $('sale-change').classList.remove('negative');
+
+    hideSectionsForSale();
+    $('sale-card').classList.remove('hidden');
+    currentSaleEstimateId = estimateId;
+
+    apiFetch(API + '?id=' + encodeURIComponent(estimateId)).then(function (est) {
+      $('sale-heading-detail').textContent = (est.estimate_number || '') + ' — ' + (est.customer_name || '');
+
+      var tbody = $('sale-items-body');
+      tbody.innerHTML = '';
+      var items = est.items || [];
+      items.forEach(function (it, idx) {
+        var tr = document.createElement('tr');
+        tr.setAttribute('data-sale-row', idx);
+        tr.setAttribute('data-sale-pid', it.product_id || '');
+        tr.setAttribute('data-sale-pname', it.product_name || '');
+        tr.innerHTML =
+          '<td class="small">' + esc(it.product_name || '(no name)') + '</td>' +
+          '<td><input type="number" min="1" step="1" value="' + (it.quantity || 1) + '" ' +
+            'data-sale-qty="' + idx + '" class="form-control form-control-sm"></td>' +
+          '<td><input type="number" min="0" step="0.01" value="' + Number(it.unit_price || 0).toFixed(2) + '" ' +
+            'data-sale-price="' + idx + '" class="form-control form-control-sm"></td>' +
+          '<td class="text-end fw-semibold text-danger small" data-sale-linetotal>' +
+            money((it.quantity || 1) * (it.unit_price || 0)) +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+
+      // Wire up recalc listeners on new inputs
+      tbody.querySelectorAll('input[data-sale-qty],input[data-sale-price]').forEach(function (inp) {
+        inp.addEventListener('input', recalcChange);
+      });
+      $('sale-cash').addEventListener('input', recalcChange);
+
+      recalcSaleTotal();
+    }).catch(function (e) {
+      $('sale-items-body').innerHTML = '<tr><td colspan="4" class="text-danger small">' + esc(e.message || 'Could not load estimate.') + '</td></tr>';
+    });
+  }
+
+  $('sale-cancel-btn').addEventListener('click', function () {
+    $('sale-card').classList.add('hidden');
+    $('sale-status').textContent = '';
+    $('sale-status').className = 'small mb-2';
+    currentSaleEstimateId = null;
+    showSectionsAfterSale();
+  });
+
+  $('sale-submit-btn').addEventListener('click', function () {
+    var statusEl = $('sale-status');
+    statusEl.className = 'small mb-2 text-danger';
+    statusEl.textContent = '';
+
+    if (!currentSaleEstimateId) {
+      statusEl.textContent = 'No estimate selected.';
+      return;
+    }
+
+    var tbody = $('sale-items-body');
+    var rows  = tbody.querySelectorAll('tr[data-sale-row]');
+    var items = [];
+    rows.forEach(function (tr) {
+      var pid     = parseInt(tr.getAttribute('data-sale-pid') || '0', 10);
+      var pname   = tr.getAttribute('data-sale-pname') || '';
+      var qtyEl   = tr.querySelector('input[data-sale-qty]');
+      var priceEl = tr.querySelector('input[data-sale-price]');
+      var qty     = Math.max(1, parseInt((qtyEl   ? qtyEl.value   : '1'), 10) || 1);
+      var price   = Math.max(0, parseFloat(priceEl ? priceEl.value : '0') || 0);
+      if (pid > 0) {
+        items.push({ product_id: pid, product_name: pname, quantity: qty, unit_price: price });
+      }
+    });
+
+    if (!items.length) {
+      statusEl.textContent = 'No matched products to sell. All items must have a product ID.';
+      return;
+    }
+
+    var total    = recalcSaleTotal();
+    var cash     = parseFloat($('sale-cash').value) || 0;
+    if (cash <= 0) {
+      statusEl.textContent = 'Enter the cash received.';
+      return;
+    }
+    if (cash < total) {
+      statusEl.textContent = 'Cash received is less than the total (' + money(total) + ').';
+      return;
+    }
+
+    var change = cash - total;
+    var heading = $('sale-heading-detail').textContent || '';
+    // Extract customer name: heading is "EST-XXXX — Customer Name"
+    var parts = heading.split(' — ');
+    var customerName = parts.length > 1 ? parts.slice(1).join(' — ').trim() : 'Customer';
+
+    var payload = {
+      invoice_number:   formatInvoiceNumber(),
+      customer_name:    customerName,
+      dealer_name:      '',
+      company_name:     customerName,
+      company_location: '',
+      cash_received:    cash,
+      change_amount:    change,
+      created_by_username: (currentUser && currentUser.username) ? currentUser.username : '',
+      items:            items
+    };
+
+    $('sale-submit-btn').disabled = true;
+    $('sale-cancel-btn').disabled = true;
+
+    apiFetch(RECEIPTS_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (receiptData) {
+      var receiptId = receiptData.receipt_id || receiptData.id;
+      // Mark estimate as sold
+      return apiFetch(API + '?id=' + encodeURIComponent(currentSaleEstimateId), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'sold', receipt_id: receiptId })
+      }).then(function () {
+        statusEl.className = 'small mb-2 text-success fw-semibold';
+        statusEl.textContent = '\u2713 Sale complete! Receipt #' + receiptId +
+          ' — Change due: ' + money(change);
+        $('sale-submit-btn').disabled = false;
+        $('sale-cancel-btn').disabled = false;
+        setTimeout(function () {
+          $('sale-card').classList.add('hidden');
+          $('sale-status').textContent = '';
+          currentSaleEstimateId = null;
+          showSectionsAfterSale();
+          loadRecent();
+        }, 1500);
+      });
+    }).catch(function (e) {
+      $('sale-submit-btn').disabled = false;
+      $('sale-cancel-btn').disabled = false;
+      statusEl.className = 'small mb-2 text-danger';
+      statusEl.textContent = e.message || 'Sale failed. Please try again.';
+    });
+  });
 
   checkAuth();
 })();
