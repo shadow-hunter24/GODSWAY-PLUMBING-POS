@@ -1,12 +1,9 @@
 const { app, BrowserWindow, Menu, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const http = require('http');
-const https = require('https');
 const { spawn } = require('child_process');
 
 let phpServer = null;
-let httpsProxy = null;
 let mainWindow = null;
 let splashWindow = null;
 let serverUrl = 'http://127.0.0.1:8000/';
@@ -231,12 +228,6 @@ function startPhpServer() {
       if (message.includes('Development Server') && message.includes('started') && !windowCreated) {
         console.log('PHP server startup detected, creating window...');
         windowCreated = true;
-        // Start HTTPS proxy for PWA install support
-        const sslDir = isDev
-          ? path.join(__dirname, 'ssl')
-          : path.join(process.resourcesPath, 'ssl');
-        console.log('SSL directory:', sslDir);
-        startHttpsProxy(sslDir);
         // Give the server a moment to fully initialize
         setTimeout(() => {
           createWindow();
@@ -287,62 +278,6 @@ function stopPhpServer() {
     phpServer.kill();
     phpServer = null;
   }
-  if (httpsProxy) {
-    httpsProxy.close();
-    httpsProxy = null;
-  }
-}
-
-// HTTPS reverse proxy — forwards all requests from :8443 (HTTPS) to :8000 (PHP HTTP)
-// This lets mobile devices install the PWA (requires HTTPS) while PHP serves HTTP internally.
-function startHttpsProxy(sslDir) {
-  // Prefer Tailscale-issued cert (trusted by browsers) over self-signed fallback
-  const tailscaleCert = path.join(process.env.USERPROFILE || process.env.HOME || '', 'tailscale.crt');
-  const tailscaleKey  = path.join(process.env.USERPROFILE || process.env.HOME || '', 'tailscale.key');
-  const selfCert = path.join(sslDir, 'server.crt');
-  const selfKey  = path.join(sslDir, 'server.key');
-
-  let certPath, keyPath;
-  if (fs.existsSync(tailscaleCert) && fs.existsSync(tailscaleKey)) {
-    certPath = tailscaleCert;
-    keyPath  = tailscaleKey;
-    console.log('HTTPS proxy: using Tailscale cert:', tailscaleCert);
-  } else if (fs.existsSync(selfCert) && fs.existsSync(selfKey)) {
-    certPath = selfCert;
-    keyPath  = selfKey;
-    console.log('HTTPS proxy: using self-signed cert (fallback):', selfCert);
-  } else {
-    console.log('No SSL cert found — HTTPS proxy not started. PWA install will not work.');
-    return;
-  }
-
-  const options = {
-    cert: fs.readFileSync(certPath),
-    key:  fs.readFileSync(keyPath),
-  };
-  httpsProxy = https.createServer(options, (req, res) => {
-    const proxyReq = http.request({
-      hostname: '127.0.0.1',
-      port: 8000,
-      path: req.url,
-      method: req.method,
-      headers: { ...req.headers, host: '127.0.0.1:8000' },
-    }, (proxyRes) => {
-      res.writeHead(proxyRes.statusCode, proxyRes.headers);
-      proxyRes.pipe(res);
-    });
-    proxyReq.on('error', (e) => {
-      res.writeHead(502);
-      res.end('PHP server not ready: ' + e.message);
-    });
-    req.pipe(proxyReq);
-  });
-  httpsProxy.listen(8443, '0.0.0.0', () => {
-    console.log('HTTPS proxy started on 0.0.0.0:8443 → http://127.0.0.1:8000');
-  });
-  httpsProxy.on('error', (e) => {
-    console.error('HTTPS proxy error:', e.message);
-  });
 }
 
 function createWindow() {

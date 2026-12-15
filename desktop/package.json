@@ -22,7 +22,6 @@
     },
     "extraResources": [
       { "from": "php", "to": "php" },
-      { "from": "ssl", "to": "ssl" },
       { "from": "..", "to": "app", "filter": [
         "api/**",
         "index.html",
