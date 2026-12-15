@@ -204,8 +204,11 @@ function startPhpServer() {
 
     // PHP_CLI_SERVER_WORKERS forks N worker processes so concurrent requests
     // from multiple users (staff on mobile, desktop) are handled in parallel.
-    // 8 workers comfortably covers 7 employees + the desktop simultaneously.
-    const serverEnv = { ...env, PHP_CLI_SERVER_WORKERS: '8' };
+    // Forking is not supported on Windows, so we only set this on other platforms.
+    const serverEnv = { ...env };
+    if (process.platform !== 'win32') {
+      serverEnv.PHP_CLI_SERVER_WORKERS = '8';
+    }
 
     phpServer = spawn(phpExe, ['-S', '0.0.0.0:8000'], { 
       cwd: appDir, 
