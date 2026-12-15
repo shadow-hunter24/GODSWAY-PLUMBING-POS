@@ -1057,6 +1057,9 @@
     });
   });
 
+  // Load company settings immediately so the login card shows the correct branding
+  // before the user logs in (GET api/settings.php is public — no auth required)
+  loadCompanySettings();
   checkAuth();
 
   // ── Tab switching ─────────────────────────────────────────

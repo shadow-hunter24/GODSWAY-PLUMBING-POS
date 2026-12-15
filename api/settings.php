@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-if (!isset($_SESSION['user_id'])) {
+if (!isset($_SESSION['user_id']) && $_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(401);
     echo json_encode(['error' => 'unauthenticated']);
     exit;
