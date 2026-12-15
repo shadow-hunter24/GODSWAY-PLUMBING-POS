@@ -912,6 +912,9 @@
               <div class="col-md-8">
                 <!-- Receipt Form -->
                 <div class="card">
+                  <div id="estimate-conversion-banner" class="alert alert-info mb-0 d-none" role="alert">
+                    <i class="bi bi-arrow-left-right"></i> <strong id="estimate-conversion-label">Pre-filled from estimate</strong> — review items and complete the sale.
+                  </div>
                   <div class="card-header">
                     <h5 class="mb-0">
                       <i class="bi bi-file-earmark-plus"></i>
@@ -3843,8 +3846,10 @@ Tee 3&quot;, 14.00, 20"></textarea>
 
     function clearReceipt() {
       receiptItems = [];
+      window.pendingEstimateConversion = null;
       document.getElementById('form-receipt').reset();
       document.getElementById('cash-received').value = '';
+      document.getElementById('estimate-conversion-banner').classList.add('d-none');
       updateReceiptDisplay();
     }
 
@@ -3897,8 +3902,8 @@ Tee 3&quot;, 14.00, 20"></textarea>
           <td>${escapeHtml(est.customer_name || 'N/A')}</td>
           <td><strong>${formatCurrency(est.total)}</strong></td>
           <td>
-            <span class="badge ${est.status === 'printed' ? 'bg-success' : 'bg-secondary'}">
-              ${escapeHtml(est.status)}
+            <span class="badge ${est.status === 'printed' ? 'bg-success' : est.status === 'sold' ? 'bg-primary' : 'bg-secondary'}">
+              ${est.status === 'sold' ? '<i class="bi bi-check-circle"></i> ' : ''}${escapeHtml(est.status)}
             </span>
           </td>
           <td><span class="badge bg-info">${escapeHtml(est.created_by_username || 'Unknown')}</span></td>
@@ -3910,6 +3915,11 @@ Tee 3&quot;, 14.00, 20"></textarea>
             <button class="btn btn-sm btn-primary me-1" onclick="printEstimate(${est.id})" title="Print Quotation">
               <i class="bi bi-printer"></i>
             </button>
+            ${(est.status === 'draft' || est.status === 'printed') ? `
+              <button class="btn btn-sm btn-success me-1" onclick="convertEstimateToSale(${est.id})" title="Convert to Sale">
+                <i class="bi bi-cart"></i>
+              </button>
+            ` : ''}
             ${isAdmin ? `
               <button class="btn btn-sm btn-danger" onclick="deleteEstimate(${est.id}, '${escapeHtml(est.estimate_number)}')" title="Delete Estimate">
                 <i class="bi bi-trash"></i>
@@ -4175,6 +4185,37 @@ Tee 3&quot;, 14.00, 20"></textarea>
         loadEstimates();
       } catch (error) {
         console.error('Failed to mark estimate printed:', error);
+      }
+    }
+
+    async function convertEstimateToSale(id) {
+      try {
+        const est = await apiCall('api/estimates.php?id=' + id);
+        window.pendingEstimateConversion = { estimateId: est.id, estimateNumber: est.estimate_number };
+        showSection('receipts');
+        setTimeout(function() {
+          document.querySelector('input[name="customer_name"]').value = est.customer_name || '';
+          document.querySelector('input[name="customer_phone"]').value = est.customer_phone || '';
+          document.querySelector('textarea[name="customer_address"]').value = '';
+          receiptItems = [];
+          (est.items || []).forEach(function(item) {
+            const pid = item.product_id || 0;
+            const pname = item.product_name || 'Item';
+            if (pid === 0 && pname.trim() === '') return;
+            receiptItems.push({
+              product_id: pid,
+              product_name: pname,
+              quantity: item.quantity,
+              unit_price: item.unit_price,
+              total_price: item.quantity * item.unit_price
+            });
+          });
+          updateReceiptDisplay();
+          document.getElementById('estimate-conversion-banner').classList.remove('d-none');
+          document.getElementById('estimate-conversion-label').textContent = 'Pre-filled from estimate ' + est.estimate_number;
+        }, 300);
+      } catch (error) {
+        alert('Failed to load estimate: ' + error.message);
       }
     }
 
@@ -5632,7 +5673,7 @@ Tee 3&quot;, 14.00, 20"></textarea>
           return;
         }
         
-        if (!customerAddress) {
+        if (!customerAddress && !window.pendingEstimateConversion) {
           alert('Please enter customer address');
           document.querySelector('textarea[name="customer_address"]').focus();
           return;
@@ -5673,11 +5714,26 @@ Tee 3&quot;, 14.00, 20"></textarea>
           }
           
           clearReceipt();
+          // Convert-to-sale: if this receipt was created from an estimate, mark it sold
+          if (window.pendingEstimateConversion && result && result.id) {
+            const conv = window.pendingEstimateConversion;
+            window.pendingEstimateConversion = null;
+            document.getElementById('estimate-conversion-banner').classList.add('d-none');
+            try {
+              await apiCall('api/estimates.php?id=' + conv.estimateId, {
+                method: 'PUT',
+                body: JSON.stringify({ status: 'sold', receipt_id: result.id })
+              });
+            } catch (convErr) {
+              console.error('Failed to mark estimate sold:', convErr);
+            }
+          }
           // Generate new invoice number and set date for next receipt
           document.querySelector('input[name="invoice_number"]').value = generateInvoiceNumber();
           const today = new Date().toISOString().split('T')[0];
           document.querySelector('input[name="receipt_date"]').value = today;
         } catch (error) {
+          window.pendingEstimateConversion = null;
           console.error('Receipt creation error:', error);
           alert('Failed to create receipt: ' + error.message);
         }

@@ -260,12 +260,17 @@ try {
         // Status-only update
         if (isset($data['status']) && !isset($data['items'])) {
             $status = (string)$data['status'];
-            if (!in_array($status, ['draft', 'printed'], true)) {
+            if (!in_array($status, ['draft', 'printed', 'sold'], true)) {
                 http_response_code(400);
                 echo json_encode(['error' => 'Invalid status']);
                 exit;
             }
-            $pdo->prepare('UPDATE estimates SET status = ? WHERE id = ?')->execute([$status, $estimateId]);
+            $receiptId = isset($data['receipt_id']) ? (int)$data['receipt_id'] : null;
+            if ($status === 'sold' && $receiptId !== null && $receiptId > 0) {
+                $pdo->prepare('UPDATE estimates SET status = ?, receipt_id = ? WHERE id = ?')->execute([$status, $receiptId, $estimateId]);
+            } else {
+                $pdo->prepare('UPDATE estimates SET status = ? WHERE id = ?')->execute([$status, $estimateId]);
+            }
             echo json_encode(['success' => true, 'message' => 'Estimate updated', 'updated' => 1]);
             exit;
         }

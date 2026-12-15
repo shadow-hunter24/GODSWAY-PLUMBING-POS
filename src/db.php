@@ -127,6 +127,7 @@ function ensure_sqlite_initialized(PDO $pdo, string $dbFile): void {
     }
 
     // Estimates (quotations) - created from a scanned/pasted list, no stock deduction
+    // status values: 'draft' (default), 'printed' (sent to customer), 'sold' (converted to a receipt)
     $pdo->exec('CREATE TABLE IF NOT EXISTS estimates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         estimate_number TEXT NOT NULL UNIQUE,
@@ -140,6 +141,12 @@ function ensure_sqlite_initialized(PDO $pdo, string $dbFile): void {
         source TEXT NOT NULL DEFAULT \'desktop\',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )');
+
+    try {
+        $pdo->exec('ALTER TABLE estimates ADD COLUMN receipt_id INTEGER DEFAULT NULL');
+    } catch (Exception $e) {
+        // Column already exists, ignore
+    }
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS estimate_items (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
