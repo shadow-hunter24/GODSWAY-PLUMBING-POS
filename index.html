@@ -5712,18 +5712,19 @@ Tee 3&quot;, 14.00, 20"></textarea>
           if (typeof loadStock === 'function') {
             loadStock();
           }
-          
+
+          // Capture conversion state BEFORE clearReceipt() nulls it
+          const pendingConversion = window.pendingEstimateConversion || null;
           clearReceipt();
+
           // Convert-to-sale: if this receipt was created from an estimate, mark it sold
-          if (window.pendingEstimateConversion && result && result.id) {
-            const conv = window.pendingEstimateConversion;
-            window.pendingEstimateConversion = null;
-            document.getElementById('estimate-conversion-banner').classList.add('d-none');
+          if (pendingConversion && result && result.id) {
             try {
-              await apiCall('api/estimates.php?id=' + conv.estimateId, {
+              await apiCall('api/estimates.php?id=' + pendingConversion.estimateId, {
                 method: 'PUT',
                 body: JSON.stringify({ status: 'sold', receipt_id: result.id })
               });
+              loadEstimates();
             } catch (convErr) {
               console.error('Failed to mark estimate sold:', convErr);
             }
