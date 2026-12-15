@@ -296,12 +296,26 @@ function stopPhpServer() {
 // HTTPS reverse proxy — forwards all requests from :8443 (HTTPS) to :8000 (PHP HTTP)
 // This lets mobile devices install the PWA (requires HTTPS) while PHP serves HTTP internally.
 function startHttpsProxy(sslDir) {
-  const certPath = path.join(sslDir, 'server.crt');
-  const keyPath  = path.join(sslDir, 'server.key');
-  if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) {
-    console.log('SSL cert not found — HTTPS proxy not started. PWA install will not work.');
+  // Prefer Tailscale-issued cert (trusted by browsers) over self-signed fallback
+  const tailscaleCert = path.join(process.env.USERPROFILE || process.env.HOME || '', 'tailscale.crt');
+  const tailscaleKey  = path.join(process.env.USERPROFILE || process.env.HOME || '', 'tailscale.key');
+  const selfCert = path.join(sslDir, 'server.crt');
+  const selfKey  = path.join(sslDir, 'server.key');
+
+  let certPath, keyPath;
+  if (fs.existsSync(tailscaleCert) && fs.existsSync(tailscaleKey)) {
+    certPath = tailscaleCert;
+    keyPath  = tailscaleKey;
+    console.log('HTTPS proxy: using Tailscale cert:', tailscaleCert);
+  } else if (fs.existsSync(selfCert) && fs.existsSync(selfKey)) {
+    certPath = selfCert;
+    keyPath  = selfKey;
+    console.log('HTTPS proxy: using self-signed cert (fallback):', selfCert);
+  } else {
+    console.log('No SSL cert found — HTTPS proxy not started. PWA install will not work.');
     return;
   }
+
   const options = {
     cert: fs.readFileSync(certPath),
     key:  fs.readFileSync(keyPath),
