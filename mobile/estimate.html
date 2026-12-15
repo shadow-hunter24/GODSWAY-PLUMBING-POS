@@ -168,7 +168,7 @@
   <div class="user-strip">
     <span id="current-user" class="text-white-50">Not signed in</span>
     <div class="d-flex align-items-center gap-2">
-      <span id="page-label" class="text-white"><i class="bi bi-file-earmark-text"></i> Quick Estimate</span>
+      <span id="page-label" class="text-white"><i class="bi bi-shop"></i> Estimate &amp; Sale</span>
       <button id="logout-btn" class="btn btn-sm btn-outline-light py-0 hidden">Sign out</button>
     </div>
   </div>
@@ -184,8 +184,8 @@
       <div class="co-sub mt-1" id="mob-login-co-contact">Nkawkaw — TEL: 0246 227 979 / 0246 227 981</div>
     </div>
     <div class="card-body">
-      <h6 class="card-title mb-1">Sign in to Quick Estimate</h6>
-      <p class="text-muted small mb-3">Use your desktop account credentials.</p>
+      <h6 class="card-title mb-1">Sign in</h6>
+      <p class="text-muted small mb-3">Staff login — use your account credentials.</p>
       <div class="mb-3">
         <label for="login-username" class="form-label">Username</label>
         <input id="login-username" class="form-control" autocomplete="username" autocapitalize="off">
@@ -739,7 +739,7 @@
     }).then(function (d) {
       $('save-btn').disabled = false;
       status.className = 'small mt-2 text-success fw-semibold';
-      status.textContent = '\u2713 Saved ' + d.estimate_number + ' — ' + money(d.total) + '. Desktop can now print it.';
+      status.textContent = '\u2713 Saved ' + d.estimate_number + ' — ' + money(d.total) + '. Tap Sell to complete the sale, or print from the desktop.';
       $('list-input').value = '';
       lines = [];
       renderReview();
