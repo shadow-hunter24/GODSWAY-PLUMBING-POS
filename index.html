@@ -5732,9 +5732,13 @@ Tee 3&quot;, 14.00, 20"></textarea>
                 body: JSON.stringify({ status: 'sold', receipt_id: result.id })
               });
               loadEstimates();
+              loadReceiptHistory();
             } catch (convErr) {
               console.error('Failed to mark estimate sold:', convErr);
             }
+          } else {
+            // Normal sale (not from estimate) — still refresh receipt history
+            loadReceiptHistory();
           }
           // Generate new invoice number and set date for next receipt
           document.querySelector('input[name="invoice_number"]').value = generateInvoiceNumber();
