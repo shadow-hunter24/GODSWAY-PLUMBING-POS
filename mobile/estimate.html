@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estimate &amp; Sale - God's Way Building &amp; Plumbing Ltd</title>
 <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
 <link rel="stylesheet" href="../assets/css/bootstrap-icons.css">
@@ -169,7 +169,7 @@
     <span id="current-user" class="text-white-50">Not signed in</span>
     <div class="d-flex align-items-center gap-2">
       <span id="page-label" class="text-white"><i class="bi bi-shop"></i> Estimate &amp; Sale</span>
-      <button id="logout-btn" class="btn btn-sm btn-outline-light py-0 hidden">Sign out</button>
+      <button id="logout-btn" class="btn btn-sm btn-outline-light hidden">Sign out</button>
     </div>
   </div>
 </header>
@@ -238,7 +238,10 @@
         placeholder="2 x PPR pipe 20mm&#10;PVC elbow 90 degrees&#10;3 gate valves 1/2 inch"></textarea>
       <div id="parse-status" class="text-danger small mt-1" style="min-height:1.2rem"></div>
       <button id="match-btn" class="btn btn-success w-100 mt-2">
-        <i class="bi bi-search"></i> Match items
+        <span id="match-btn-text"><i class="bi bi-search"></i> Match items</span>
+        <span id="match-btn-spinner" style="display:none;">
+          <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Matching&hellip;
+        </span>
       </button>
     </div>
   </div>
@@ -265,11 +268,17 @@
       </div>
       <div>
         <label for="customer-phone" class="form-label">Phone <span class="text-muted small">(optional)</span></label>
-        <input id="customer-phone" class="form-control" inputmode="tel" autocomplete="tel" placeholder="0XX XXX XXXX">
+        <input id="customer-phone" class="form-control" type="tel" autocomplete="tel" placeholder="0XX XXX XXXX">
       </div>
       <div id="save-status" class="small mt-2" style="min-height:1.4rem"></div>
+      <div id="unmatched-warning" class="alert alert-warning small py-2 hidden" role="alert">
+        &#9888; Some items have GH&#x20B5; 0 price or were not matched &mdash; please review before saving.
+      </div>
       <button id="save-btn" class="btn btn-primary w-100 mt-2">
-        <i class="bi bi-save"></i> Save estimate
+        <span id="save-btn-text"><i class="bi bi-save"></i> Save estimate</span>
+        <span id="save-btn-spinner" style="display:none;">
+          <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving&hellip;
+        </span>
       </button>
     </div>
   </div>
@@ -278,6 +287,7 @@
   <div class="card shadow-sm">
     <div class="card-body">
       <h6 class="card-title"><i class="bi bi-clock-history"></i> Recent estimates</h6>
+      <p class="text-muted small mb-2">Tap an estimate to view details. Tap Sell to complete the sale.</p>
       <div id="recent-list"><div class="text-muted small">Loading…</div></div>
     </div>
   </div>
@@ -285,7 +295,10 @@
   <!-- Sale confirmation card (hidden until Sell is tapped) -->
   <div id="sale-card" class="card shadow-sm hidden">
     <div class="card-body">
-      <h6 class="sale-heading mb-1"><i class="bi bi-cart-check"></i> Complete Sale</h6>
+      <div class="mb-2">
+        <button id="sale-back-btn" class="btn btn-outline-secondary btn-sm">&larr; Back</button>
+      </div>
+      <h6 class="sale-heading mb-1"><i class="bi bi-cart-check"></i> Complete Sale from Estimate</h6>
       <div id="sale-heading-detail" class="text-muted small mb-3"></div>
       <div class="table-responsive mb-2">
         <table class="table table-sm align-middle mb-0" id="sale-items-table">
@@ -321,7 +334,7 @@
       <div id="sale-status" class="small mb-2" style="min-height:1.4rem"></div>
       <div class="d-flex gap-2">
         <button id="sale-submit-btn" class="btn btn-primary flex-grow-1">
-          <i class="bi bi-cart-check"></i> Complete Sale
+          <i class="bi bi-cart-check"></i> Complete Sale from Estimate
         </button>
         <button id="sale-cancel-btn" class="btn btn-secondary">
           <i class="bi bi-x-lg"></i> Cancel
@@ -348,7 +361,10 @@
     <!-- Cart card -->
     <div class="card shadow-sm">
       <div class="card-body">
-        <h6 class="card-title"><i class="bi bi-cart3"></i> Cart</h6>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="card-title mb-0"><i class="bi bi-cart3"></i> Cart</h6>
+          <button id="pos-clear-btn" class="btn btn-outline-danger btn-sm">Clear cart</button>
+        </div>
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0" id="pos-cart-table">
             <thead class="table-light">
@@ -383,10 +399,10 @@
     <!-- Sale card -->
     <div class="card shadow-sm">
       <div class="card-body">
-        <h6 class="card-title"><i class="bi bi-cash-coin"></i> Complete Sale</h6>
+        <h6 class="card-title"><i class="bi bi-cash-coin"></i> Process Sale</h6>
         <div class="mb-2">
           <label for="pos-customer" class="form-label">Customer name <span class="text-muted small">(optional)</span></label>
-          <input id="pos-customer" class="form-control" placeholder="Walk-in Customer">
+          <input id="pos-customer" class="form-control" value="Walk-in Customer" placeholder="Walk-in Customer">
         </div>
         <div class="mb-2">
           <label for="pos-cash" class="form-label fw-semibold">Cash received (GH&#x20B5;)</label>
@@ -398,7 +414,7 @@
         </div>
         <div id="pos-status" class="small mb-2" style="min-height:1.4rem"></div>
         <button id="pos-submit-btn" class="btn btn-primary w-100">
-          <i class="bi bi-cart-check"></i> Complete Sale
+          <i class="bi bi-cart-check"></i> Process Sale
         </button>
       </div>
     </div>
@@ -553,6 +569,7 @@
   });
 
   $('logout-btn').addEventListener('click', function () {
+    if (!confirm('Sign out?')) return;
     fetch('../api/logout.php').then(function () {
       lines = [];
       location.reload();
@@ -565,16 +582,23 @@
     if (!text.trim()) { $('parse-status').textContent = 'Paste or type a list first.'; return; }
     $('parse-status').textContent = '';
     $('match-btn').disabled = true;
+    $('match-btn-text').style.display    = 'none';
+    $('match-btn-spinner').style.display = '';
     apiFetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'parse', text: text })
     }).then(function (d) {
       $('match-btn').disabled = false;
+      $('match-btn-text').style.display    = '';
+      $('match-btn-spinner').style.display = 'none';
       lines = d.lines || [];
       renderReview();
+      checkUnmatchedWarning();
     }).catch(function (e) {
       $('match-btn').disabled = false;
+      $('match-btn-text').style.display    = '';
+      $('match-btn-spinner').style.display = 'none';
       $('parse-status').textContent = e.message || 'Matching failed.';
     });
   });
@@ -593,6 +617,7 @@
         var candidates = line.candidates || [];
         var conf = Math.round(line.confidence || 0);
         var confClass = conf >= 80 ? 'text-bg-success' : conf >= 50 ? 'text-bg-warning' : 'text-bg-danger';
+        var confLabel = conf >= 80 ? '&#10003; Matched' : conf >= 50 ? '&#9888; Check' : '&#10007; Weak match';
 
         // Build candidate dropdown if more than one option found
         var selectorHtml = '';
@@ -613,7 +638,7 @@
 
         row.innerHTML =
           '<div class="line-raw mb-1"><i class="bi bi-quote"></i> ' + esc(line.raw) +
-          ' <span class="badge ' + confClass + '">' + conf + '%</span>' +
+          ' <span class="badge ' + confClass + '">' + confLabel + '</span>' +
           (candidates.length > 1 ? ' <span class="badge text-bg-info"><i class="bi bi-list-ul"></i> ' + candidates.length + ' options</span>' : '') +
           '</div>' +
           selectorHtml +
@@ -647,7 +672,7 @@
     });
 
     host.querySelectorAll('input[data-qty],input[data-price]').forEach(function (inp) {
-      inp.addEventListener('input', updateTotal);
+      inp.addEventListener('input', function () { updateTotal(); checkUnmatchedWarning(); });
     });
 
     // Candidate selector: when staff picks a different product, update name/SKU/price
@@ -684,6 +709,20 @@
       });
     });
     updateTotal();
+    checkUnmatchedWarning();
+  }
+
+  function checkUnmatchedWarning() {
+    var warn = $('unmatched-warning');
+    if (!warn) return;
+    var hasIssue = false;
+    lines.forEach(function (line, i) {
+      if (!line.match) { hasIssue = true; return; }
+      var priceEl = document.querySelector('input[data-price="' + i + '"]');
+      var price = priceEl ? parseFloat(priceEl.value) || 0 : (line.match ? parseFloat(line.match.unit_price) || 0 : 0);
+      if (price === 0) hasIssue = true;
+    });
+    if (hasIssue) { warn.classList.remove('hidden'); } else { warn.classList.add('hidden'); }
   }
 
   function updateTotal() {
@@ -726,7 +765,12 @@
       }
     });
 
+    var hasZeroPrice = items.some(function (it) { return (it.unit_price || 0) === 0; });
+    if (hasZeroPrice && !confirm('Some items have GH\u20B5 0 price. Save anyway?')) { return; }
+
     $('save-btn').disabled = true;
+    $('save-btn-text').style.display    = 'none';
+    $('save-btn-spinner').style.display = '';
     apiFetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -738,16 +782,23 @@
       })
     }).then(function (d) {
       $('save-btn').disabled = false;
+      $('save-btn-text').style.display    = '';
+      $('save-btn-spinner').style.display = 'none';
       status.className = 'small mt-2 text-success fw-semibold';
       status.textContent = '\u2713 Saved ' + d.estimate_number + ' — ' + money(d.total) + '. Tap Sell to complete the sale, or print from the desktop.';
       $('list-input').value = '';
       lines = [];
       renderReview();
+      $('unmatched-warning').classList.add('hidden');
       $('customer-name').value = '';
       $('customer-phone').value = '';
       loadRecent();
+      var recentList = $('recent-list');
+      if (recentList) recentList.scrollIntoView({ behavior: 'smooth' });
     }).catch(function (e) {
       $('save-btn').disabled = false;
+      $('save-btn-text').style.display    = '';
+      $('save-btn-spinner').style.display = 'none';
       status.textContent = e.message || 'Save failed.';
     });
   });
@@ -766,6 +817,7 @@
         var row = document.createElement('div');
         row.className = 'estimate-row border rounded p-2 mb-2';
         var badgeColor = est.status === 'printed' ? 'secondary' : est.status === 'sold' ? 'success' : 'danger';
+        var badgeLabel = est.status === 'draft' ? 'Pending' : est.status === 'printed' ? 'Printed' : est.status === 'sold' ? 'Sold' : esc(est.status);
         var showSell = (est.status === 'draft' || est.status === 'printed');
         row.innerHTML =
           '<div class="d-flex justify-content-between align-items-center">' +
@@ -776,7 +828,7 @@
           '</div></div>' +
           '<div class="d-flex justify-content-between text-muted small">' +
           '<span>' + esc(est.customer_name || '—') + '</span>' +
-          '<span class="badge text-bg-' + badgeColor + '">' + esc(est.status) + '</span></div>' +
+          '<span class="badge text-bg-' + badgeColor + '">' + badgeLabel + '</span></div>' +
           '<div class="text-muted small">' +
           esc((est.created_at || '').replace('T', ' ').substring(0, 16)) +
           (est.created_by_username ? ' &bull; ' + esc(est.created_by_username) : '') +
@@ -870,7 +922,8 @@
     var dd = String(d.getDate()).padStart(2, '0');
     var hh = String(d.getHours()).padStart(2, '0');
     var min = String(d.getMinutes()).padStart(2, '0');
-    return 'MOB-' + yyyy + mm + dd + '-' + hh + min;
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    return 'MOB-' + yyyy + mm + dd + '-' + hh + min + ss;
   }
 
   function recalcSaleTotal() {
@@ -960,6 +1013,10 @@
     $('sale-status').className = 'small mb-2';
     currentSaleEstimateId = null;
     showSectionsAfterSale();
+  });
+
+  $('sale-back-btn').addEventListener('click', function () {
+    $('sale-cancel-btn').click();
   });
 
   $('sale-submit-btn').addEventListener('click', function () {
@@ -1107,8 +1164,7 @@
           row.className = 'pos-result-row';
           row.innerHTML =
             '<div class="fw-semibold small">' + esc(p.name) + '</div>' +
-            '<div class="text-muted" style="font-size:0.75rem">SKU: ' + esc(p.sku || '—') +
-            ' &bull; ' + money(p.unit_price || p.price || 0) + '</div>';
+            (p.sku && p.sku !== 'DELETED' ? '<div class="text-muted" style="font-size:0.75rem">SKU: ' + esc(p.sku) + ' &bull; ' + money(p.unit_price || p.price || 0) + '</div>' : '<div class="text-muted" style="font-size:0.75rem">' + money(p.unit_price || p.price || 0) + '</div>');
           row.addEventListener('click', function () {
             posAddToCart(p);
             $('pos-search').value = '';
@@ -1157,6 +1213,8 @@
         return tr;
       })());
       if (foot) foot.classList.add('hidden');
+      var subBtn = $('pos-submit-btn');
+      if (subBtn) subBtn.disabled = true;
       posUpdateChange();
       return;
     }
@@ -1177,11 +1235,14 @@
     });
     // Wire qty changes
     tbody.querySelectorAll('input[data-pos-qty]').forEach(function (inp) {
-      inp.addEventListener('change', function () {
+      inp.addEventListener('input', function () {
         var idx = parseInt(inp.getAttribute('data-pos-qty'), 10);
         var v = Math.max(1, parseInt(inp.value, 10) || 1);
         posCart[idx].qty = v;
-        posRenderCart();
+        var lt = posCart[idx].qty * posCart[idx].unit_price;
+        var ltEl = tbody.querySelector('[data-pos-lt="' + idx + '"]');
+        if (ltEl) ltEl.textContent = money(lt);
+        posUpdateChange();
       });
     });
     // Wire remove buttons
@@ -1193,6 +1254,8 @@
       });
     });
     if (foot) foot.classList.remove('hidden');
+    var subBtn = $('pos-submit-btn');
+    if (subBtn) subBtn.disabled = false;
     posUpdateChange();
   }
 
@@ -1215,6 +1278,14 @@
 
   $('pos-cash').addEventListener('input', posUpdateChange);
 
+  document.getElementById('pos-clear-btn').addEventListener('click', function () {
+    if (!posCart.length) return;
+    if (confirm('Clear all items from cart?')) {
+      posCart = [];
+      posRenderCart();
+    }
+  });
+
   $('pos-submit-btn').addEventListener('click', function () {
     var statusEl = $('pos-status');
     statusEl.className = 'small mb-2 text-danger';
@@ -1227,16 +1298,14 @@
 
     var total    = posCartTotal();
     var cashVal  = parseFloat($('pos-cash').value) || 0;
-    var cash     = cashVal > 0 ? cashVal : total;
+    if (cashVal <= 0) {
+      statusEl.textContent = 'Enter the cash received amount.';
+      return;
+    }
+    var cash     = cashVal;
     var change   = Math.max(0, cash - total);
 
-    var d = new Date();
-    var yyyy = d.getFullYear();
-    var mm   = String(d.getMonth() + 1).padStart(2, '0');
-    var dd   = String(d.getDate()).padStart(2, '0');
-    var hh   = String(d.getHours()).padStart(2, '0');
-    var min  = String(d.getMinutes()).padStart(2, '0');
-    var invoiceNumber = 'MOB-' + yyyy + mm + dd + '-' + hh + min;
+    var invoiceNumber = formatInvoiceNumber();
 
     var customerName = ($('pos-customer').value.trim()) || 'Walk-in Customer';
 
