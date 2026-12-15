@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estimate &amp; Sale - God's Way Building &amp; Plumbing Ltd</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c0392b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GW Stock">
+<link rel="apple-touch-icon" href="../assets/logo.jpeg">
 <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
 <link rel="stylesheet" href="../assets/css/bootstrap-icons.css">
 <style>
@@ -505,7 +512,10 @@
     $('tab-bar').classList.remove('hidden');
     $('logout-btn').classList.remove('hidden');
     $('current-user').textContent = user.username + ' (' + user.role + ')';
-    showTab('estimate');
+    // Open tab from PWA shortcut hash (#sale or #estimate) if present
+    var startTab = window._startTab || 'estimate';
+    window._startTab = null;
+    showTab(startTab);
     loadCompanySettings();
     loadRecent();
   }
@@ -1353,6 +1363,26 @@
   });
 
 })();
+
+// ── Service Worker registration ───────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/mobile/sw.js')
+      .then(function(reg) { console.log('SW registered:', reg.scope); })
+      .catch(function(err) { console.log('SW registration failed:', err); });
+  });
+}
+
+// ── PWA shortcut: open on correct tab from home screen ────
+// Shortcuts in manifest.json pass #sale or #estimate in the URL
+(function() {
+  var hash = window.location.hash.replace('#', '');
+  if (hash === 'sale' || hash === 'estimate') {
+    // Wait for login then switch to the requested tab
+    var orig = window.showTabAfterLogin;
+    window._startTab = hash;
+  }
+})();
 </script>
 </body>
-</html>
+</html>>
