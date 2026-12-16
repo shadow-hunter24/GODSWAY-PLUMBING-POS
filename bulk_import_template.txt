@@ -1,17 +1,643 @@
-Pressure Pipe 3", 270.00, 50
-Pipe 3", 75.00, 100
-Bend 3", 10.00, 25
-45° Bend 3", 10.00, 30
-Tee 3", 14.00, 20
-Swerve Tee 3", 16.00, 15
-Slow Bend 3", 18.00, 12
-End Cup 3", 6.00, 40
-Clean Out 3", 14.00, 8
-Y Tee 3", 20.00, 10
-Reducer 3/2", 8.00, 35
-Reducer 3/4" to 1/2", 2.00, 60
-Reducer 1" to 3/4", 4.00, 45
-Air Valve PVC 1", 15.00, 5
+Pressure Pipe 3", 270.00, 3000
+Pipe 3", 75.00, 3000
+Bend 3", 10.00, 3000
+45° Bend 3", 10.00, 3000
+Tee 3", 14.00, 3000
+Swerve Tee 3", 16.00, 3000
+Slow Bend 3", 18.00, 3000
+End Cup 3", 6.00, 3000
+Clean Out 3", 14.00, 3000
+Y Tee 3", 20.00, 3000
+Reducer 3/2", 8.00, 3000
+Reducer 3/4" to 1/2", 2.00, 3000
+Reducer 1" to 3/4", 4.00, 3000
+Air Valve PVC 1", 15.00, 3000
+Pressure Pipe 2", 180.00, 3000
+Pressure Pipe 1.5", 140.00, 3000
+Pressure Pipe 1", 90.00, 3000
+Pressure Pipe 3/4", 60.00, 3000
+Pressure Pipe 1/2", 40.00, 3000
+Bend 2", 8.00, 3000
+Bend 1.5", 6.00, 3000
+Bend 1", 4.00, 3000
+Bend 3/4", 3.00, 3000
+Bend 1/2", 2.00, 3000
+45° Bend 2", 8.00, 3000
+45° Bend 1.5", 6.00, 3000
+45° Bend 1", 4.00, 3000
+45° Bend 3/4", 3.00, 3000
+45° Bend 1/2", 2.00, 3000
+Tee 2", 10.00, 3000
+Tee 1.5", 8.00, 3000
+Tee 1", 5.00, 3000
+Tee 3/4", 4.00, 3000
+Tee 1/2", 3.00, 3000
+Y Tee 2", 15.00, 3000
+Y Tee 1.5", 12.00, 3000
+Y Tee 1", 8.00, 3000
+Y Tee 3/4", 6.00, 3000
+Y Tee 1/2", 4.00, 3000
+End Cup 2", 5.00, 3000
+End Cup 1.5", 4.00, 3000
+End Cup 1", 3.00, 3000
+End Cup 3/4", 2.00, 3000
+End Cup 1/2", 1.50, 3000
+Reducer 2" to 1.5", 6.00, 3000
+Reducer 2" to 1", 6.00, 3000
+Reducer 1.5" to 1", 5.00, 3000
+Reducer 1" to 1/2", 3.00, 3000
+Reducer 3/4" to 3/8", 2.50, 3000
+Slow Bend 2", 10.00, 3000
+Slow Bend 1.5", 8.00, 3000
+Slow Bend 1", 6.00, 3000
+Slow Bend 3/4", 4.00, 3000
+Slow Bend 1/2", 3.00, 3000
+Clean Out 2", 12.00, 3000
+Clean Out 1.5", 10.00, 3000
+Clean Out 1", 8.00, 3000
+Swerve Tee 2", 14.00, 3000
+Swerve Tee 1.5", 12.00, 3000
+Swerve Tee 1", 8.00, 3000
+Gate Valve 1/2", 25.00, 3000
+Gate Valve 3/4", 35.00, 3000
+Gate Valve 1", 50.00, 3000
+Gate Valve 1.5", 75.00, 3000
+Gate Valve 2", 100.00, 3000
+Gate Valve 3", 180.00, 3000
+Ball Valve 1/2", 20.00, 3000
+Ball Valve 3/4", 30.00, 3000
+Ball Valve 1", 45.00, 3000
+Ball Valve 1.5", 70.00, 3000
+Ball Valve 2", 95.00, 3000
+Ball Valve 3", 160.00, 3000
+Check Valve 1/2", 30.00, 3000
+Check Valve 3/4", 40.00, 3000
+Check Valve 1", 55.00, 3000
+Check Valve 1.5", 80.00, 3000
+Check Valve 2", 110.00, 3000
+Float Valve 1/2", 15.00, 3000
+Float Valve 3/4", 20.00, 3000
+Float Valve 1", 28.00, 3000
+Foot Valve 1/2", 18.00, 3000
+Foot Valve 3/4", 25.00, 3000
+Foot Valve 1", 35.00, 3000
+Foot Valve 1.5", 55.00, 3000
+Foot Valve 2", 75.00, 3000
+Stop Cock 1/2", 12.00, 3000
+Stop Cock 3/4", 18.00, 3000
+Stop Cock 1", 25.00, 3000
+Stop Tap 1/2", 15.00, 3000
+Stop Tap 3/4", 22.00, 3000
+Stop Tap 1", 30.00, 3000
+Air Valve PVC 3/4", 12.00, 3000
+Air Valve PVC 1.5", 20.00, 3000
+Air Valve PVC 2", 28.00, 3000
+Air Release Valve 1/2", 18.00, 3000
+Air Release Valve 3/4", 25.00, 3000
+Air Release Valve 1", 35.00, 3000
+PPR Pipe 20mm, 12.00, 3000
+PPR Pipe 25mm, 18.00, 3000
+PPR Pipe 32mm, 25.00, 3000
+PPR Pipe 40mm, 35.00, 3000
+PPR Pipe 50mm, 50.00, 3000
+PPR Pipe 63mm, 70.00, 3000
+PPR Pipe 75mm, 90.00, 3000
+PPR Pipe 90mm, 120.00, 3000
+PPR Pipe 110mm, 160.00, 3000
+PPR Elbow 90° 20mm, 2.00, 3000
+PPR Elbow 90° 25mm, 3.00, 3000
+PPR Elbow 90° 32mm, 4.50, 3000
+PPR Elbow 90° 40mm, 6.00, 3000
+PPR Elbow 90° 50mm, 9.00, 3000
+PPR Elbow 90° 63mm, 14.00, 3000
+PPR Elbow 45° 20mm, 2.00, 3000
+PPR Elbow 45° 25mm, 3.00, 3000
+PPR Elbow 45° 32mm, 4.50, 3000
+PPR Elbow 45° 40mm, 6.00, 3000
+PPR Elbow 45° 50mm, 9.00, 3000
+PPR Tee 20mm, 3.00, 3000
+PPR Tee 25mm, 4.00, 3000
+PPR Tee 32mm, 6.00, 3000
+PPR Tee 40mm, 8.00, 3000
+PPR Tee 50mm, 12.00, 3000
+PPR Tee 63mm, 18.00, 3000
+PPR Reducer 25x20mm, 2.50, 3000
+PPR Reducer 32x20mm, 3.00, 3000
+PPR Reducer 32x25mm, 3.00, 3000
+PPR Reducer 40x25mm, 4.00, 3000
+PPR Reducer 40x32mm, 4.00, 3000
+PPR Reducer 50x32mm, 5.00, 3000
+PPR Reducer 50x40mm, 5.00, 3000
+PPR Reducer 63x50mm, 7.00, 3000
+PPR End Cap 20mm, 1.50, 3000
+PPR End Cap 25mm, 2.00, 3000
+PPR End Cap 32mm, 2.50, 3000
+PPR End Cap 40mm, 3.50, 3000
+PPR End Cap 50mm, 5.00, 3000
+PPR Union 20mm, 4.00, 3000
+PPR Union 25mm, 5.00, 3000
+PPR Union 32mm, 7.00, 3000
+PPR Union 40mm, 10.00, 3000
+PPR Union 50mm, 14.00, 3000
+PPR Ball Valve 20mm, 15.00, 3000
+PPR Ball Valve 25mm, 20.00, 3000
+PPR Ball Valve 32mm, 28.00, 3000
+PPR Ball Valve 40mm, 38.00, 3000
+PPR Ball Valve 50mm, 55.00, 3000
+PPR Male Coupling 20mm x 1/2", 2.50, 3000
+PPR Male Coupling 25mm x 3/4", 3.00, 3000
+PPR Male Coupling 32mm x 1", 4.00, 3000
+PPR Male Coupling 40mm x 1.25", 5.50, 3000
+PPR Male Coupling 50mm x 1.5", 7.00, 3000
+PPR Female Coupling 20mm x 1/2", 2.50, 3000
+PPR Female Coupling 25mm x 3/4", 3.00, 3000
+PPR Female Coupling 32mm x 1", 4.00, 3000
+PPR Female Coupling 40mm x 1.25", 5.50, 3000
+PPR Female Coupling 50mm x 1.5", 7.00, 3000
+HDPE Pipe 20mm, 15.00, 3000
+HDPE Pipe 25mm, 20.00, 3000
+HDPE Pipe 32mm, 28.00, 3000
+HDPE Pipe 40mm, 38.00, 3000
+HDPE Pipe 50mm, 55.00, 3000
+HDPE Pipe 63mm, 75.00, 3000
+HDPE Pipe 75mm, 100.00, 3000
+HDPE Pipe 90mm, 130.00, 3000
+HDPE Pipe 110mm, 170.00, 3000
+HDPE Elbow 90° 20mm, 3.00, 3000
+HDPE Elbow 90° 25mm, 4.00, 3000
+HDPE Elbow 90° 32mm, 5.50, 3000
+HDPE Elbow 90° 40mm, 7.00, 3000
+HDPE Elbow 90° 50mm, 10.00, 3000
+HDPE Tee 20mm, 4.00, 3000
+HDPE Tee 25mm, 5.00, 3000
+HDPE Tee 32mm, 7.00, 3000
+HDPE Tee 40mm, 9.00, 3000
+HDPE Tee 50mm, 13.00, 3000
+HDPE Reducer 32x20mm, 4.00, 3000
+HDPE Reducer 40x25mm, 5.00, 3000
+HDPE Reducer 50x32mm, 6.50, 3000
+HDPE Reducer 63x50mm, 9.00, 3000
+GI Pipe 1/2" (6m), 85.00, 3000
+GI Pipe 3/4" (6m), 110.00, 3000
+GI Pipe 1" (6m), 150.00, 3000
+GI Pipe 1.5" (6m), 220.00, 3000
+GI Pipe 2" (6m), 300.00, 3000
+GI Elbow 90° 1/2", 5.00, 3000
+GI Elbow 90° 3/4", 7.00, 3000
+GI Elbow 90° 1", 10.00, 3000
+GI Elbow 90° 1.5", 15.00, 3000
+GI Elbow 90° 2", 22.00, 3000
+GI Tee 1/2", 6.00, 3000
+GI Tee 3/4", 8.00, 3000
+GI Tee 1", 12.00, 3000
+GI Tee 1.5", 18.00, 3000
+GI Tee 2", 26.00, 3000
+GI Union 1/2", 8.00, 3000
+GI Union 3/4", 11.00, 3000
+GI Union 1", 15.00, 3000
+GI Union 1.5", 22.00, 3000
+GI Union 2", 30.00, 3000
+GI Nipple 1/2", 3.00, 3000
+GI Nipple 3/4", 4.00, 3000
+GI Nipple 1", 6.00, 3000
+GI Nipple 1.5", 9.00, 3000
+GI Nipple 2", 12.00, 3000
+GI Reducer 3/4" to 1/2", 5.00, 3000
+GI Reducer 1" to 3/4", 7.00, 3000
+GI Reducer 1.5" to 1", 10.00, 3000
+GI Reducer 2" to 1.5", 14.00, 3000
+GI Cap 1/2", 3.00, 3000
+GI Cap 3/4", 4.00, 3000
+GI Cap 1", 6.00, 3000
+GI Cap 1.5", 9.00, 3000
+GI Cap 2", 12.00, 3000
+GI Flange 1/2", 15.00, 3000
+GI Flange 3/4", 20.00, 3000
+GI Flange 1", 28.00, 3000
+GI Flange 1.5", 40.00, 3000
+GI Flange 2", 55.00, 3000
+Copper Pipe 15mm (1m), 18.00, 3000
+Copper Pipe 22mm (1m), 28.00, 3000
+Copper Pipe 28mm (1m), 38.00, 3000
+Copper Elbow 15mm, 4.00, 3000
+Copper Elbow 22mm, 6.00, 3000
+Copper Elbow 28mm, 8.00, 3000
+Copper Tee 15mm, 5.00, 3000
+Copper Tee 22mm, 7.00, 3000
+Copper Tee 28mm, 10.00, 3000
+Copper Reducer 22x15mm, 4.50, 3000
+Copper Reducer 28x22mm, 6.00, 3000
+Copper End Cap 15mm, 3.00, 3000
+Copper End Cap 22mm, 4.00, 3000
+Copper Compression Fitting 15mm, 6.00, 3000
+Copper Compression Fitting 22mm, 9.00, 3000
+Compression Coupling 15mm, 5.00, 3000
+Compression Coupling 22mm, 7.00, 3000
+Compression Elbow 15mm, 6.00, 3000
+Compression Elbow 22mm, 8.00, 3000
+Compression Tee 15mm, 7.00, 3000
+Compression Tee 22mm, 10.00, 3000
+Water Tank 500L, 350.00, 3000
+Water Tank 1000L, 650.00, 3000
+Water Tank 2000L, 1200.00, 3000
+Water Tank 5000L, 2800.00, 3000
+Water Tank 10000L, 5500.00, 3000
+Water Pump 0.5HP, 350.00, 3000
+Water Pump 1HP, 550.00, 3000
+Water Pump 1.5HP, 750.00, 3000
+Water Pump 2HP, 950.00, 3000
+Water Pump 3HP, 1400.00, 3000
+Submersible Pump 0.5HP, 450.00, 3000
+Submersible Pump 1HP, 700.00, 3000
+Submersible Pump 1.5HP, 950.00, 3000
+Submersible Pump 2HP, 1200.00, 3000
+Pressure Pump 1HP, 600.00, 3000
+Pressure Pump 1.5HP, 850.00, 3000
+Sewage Pump 1HP, 750.00, 3000
+Sewage Pump 2HP, 1100.00, 3000
+Water Meter 1/2", 45.00, 3000
+Water Meter 3/4", 60.00, 3000
+Water Meter 1", 85.00, 3000
+Water Meter 1.5", 130.00, 3000
+Water Meter 2", 180.00, 3000
+Pressure Gauge 1/4", 15.00, 3000
+Pressure Gauge 1/2", 20.00, 3000
+Pressure Gauge 1", 30.00, 3000
+Pressure Reducing Valve 1/2", 35.00, 3000
+Pressure Reducing Valve 3/4", 50.00, 3000
+Pressure Reducing Valve 1", 70.00, 3000
+Pressure Reducing Valve 1.5", 100.00, 3000
+Pressure Reducing Valve 2", 140.00, 3000
+Solenoid Valve 1/2", 55.00, 3000
+Solenoid Valve 3/4", 75.00, 3000
+Solenoid Valve 1", 100.00, 3000
+Water Heater 15L, 280.00, 3000
+Water Heater 20L, 350.00, 3000
+Water Heater 30L, 480.00, 3000
+Water Heater 50L, 680.00, 3000
+Water Heater 80L, 950.00, 3000
+Shower Head Standard, 25.00, 3000
+Shower Head Rainfall, 55.00, 3000
+Shower Head Handheld, 30.00, 3000
+Shower Set Complete, 85.00, 3000
+Shower Mixer Valve, 65.00, 3000
+Shower Hose 1.5m, 12.00, 3000
+Shower Hose 2m, 15.00, 3000
+Shower Arm 15cm, 8.00, 3000
+Shower Arm 30cm, 12.00, 3000
+Bathroom Faucet Single, 45.00, 3000
+Bathroom Faucet Double, 65.00, 3000
+Kitchen Faucet Single, 50.00, 3000
+Kitchen Faucet Double, 75.00, 3000
+Kitchen Faucet with Spray, 95.00, 3000
+Pillar Cock 1/2", 20.00, 3000
+Pillar Cock 3/4", 28.00, 3000
+Bib Cock 1/2", 18.00, 3000
+Bib Cock 3/4", 25.00, 3000
+Bib Cock 1", 35.00, 3000
+Wash Basin Mixer, 80.00, 3000
+Bath Mixer, 120.00, 3000
+Thermostatic Shower Mixer, 180.00, 3000
+Concealed Mixer Valve, 150.00, 3000
+Flush Valve 1/2", 15.00, 3000
+Flush Valve 3/4", 20.00, 3000
+Toilet Cistern Float Valve, 12.00, 3000
+Toilet Flush Handle, 8.00, 3000
+Toilet Seat Standard, 35.00, 3000
+Toilet Seat Soft Close, 65.00, 3000
+WC Pan Close Coupled, 250.00, 3000
+WC Pan Wall Hung, 350.00, 3000
+Urinal Flush Valve, 25.00, 3000
+Wash Basin Waste 32mm, 8.00, 3000
+Wash Basin Waste 40mm, 10.00, 3000
+Bath Waste 40mm, 12.00, 3000
+Bath Waste Overflow 40mm, 18.00, 3000
+Kitchen Sink Waste 40mm, 10.00, 3000
+P-Trap 32mm, 8.00, 3000
+P-Trap 40mm, 10.00, 3000
+P-Trap 50mm, 14.00, 3000
+S-Trap 100mm, 20.00, 3000
+Bottle Trap 32mm, 12.00, 3000
+Bottle Trap 40mm, 15.00, 3000
+Floor Drain 100mm, 15.00, 3000
+Floor Drain 150mm, 22.00, 3000
+Floor Trap 100mm, 18.00, 3000
+Inspection Chamber 100mm, 35.00, 3000
+Gully Trap 100mm, 25.00, 3000
+Soil Pipe 100mm (3m), 85.00, 3000
+Soil Pipe 150mm (3m), 130.00, 3000
+Soil Pipe Bend 90° 100mm, 18.00, 3000
+Soil Pipe Bend 45° 100mm, 15.00, 3000
+Soil Pipe Tee 100mm, 22.00, 3000
+Soil Pipe Reducer 150x100mm, 20.00, 3000
+Soil Pipe Boss Pipe 100mm, 25.00, 3000
+Access Pipe 100mm, 30.00, 3000
+Vent Pipe 50mm (3m), 45.00, 3000
+Vent Pipe Cowl 50mm, 12.00, 3000
+Underground Drain Pipe 110mm (6m), 95.00, 3000
+Underground Drain Pipe 160mm (6m), 150.00, 3000
+Underground Drain Pipe 200mm (6m), 220.00, 3000
+Underground Bend 90° 110mm, 25.00, 3000
+Underground Bend 45° 110mm, 20.00, 3000
+Underground Tee 110mm, 30.00, 3000
+Underground Junction 110mm, 28.00, 3000
+Underground Inspection Bend 110mm, 45.00, 3000
+Manhole Cover 300x300mm, 55.00, 3000
+Manhole Cover 450x450mm, 85.00, 3000
+Manhole Cover 600x600mm, 130.00, 3000
+Septic Tank 1000L, 850.00, 3000
+Septic Tank 2000L, 1500.00, 3000
+Sewage Treatment Plant Small, 3500.00, 3000
+Inspection Chamber Cover 100mm, 25.00, 3000
+Rodding Eye 100mm, 20.00, 3000
+Drain Cleaner Chemical 1L, 12.00, 3000
+Drain Cleaner Chemical 5L, 45.00, 3000
+Drain Rods Set, 85.00, 3000
+Plumber Tape PTFE 1/2", 2.00, 3000
+Plumber Tape PTFE 3/4", 2.50, 3000
+Plumber Tape PTFE 1", 3.00, 3000
+Pipe Sealant 50ml, 8.00, 3000
+Pipe Sealant 100ml, 14.00, 3000
+Plumber Putty 100g, 5.00, 3000
+Plumber Putty 500g, 18.00, 3000
+Silicone Sealant 300ml White, 12.00, 3000
+Silicone Sealant 300ml Clear, 12.00, 3000
+Silicone Sealant 300ml Grey, 12.00, 3000
+Epoxy Putty 100g, 10.00, 3000
+Epoxy Putty 500g, 35.00, 3000
+PVC Solvent Cement 100ml, 8.00, 3000
+PVC Solvent Cement 250ml, 15.00, 3000
+PVC Solvent Cement 500ml, 25.00, 3000
+PVC Cleaner 250ml, 10.00, 3000
+Copper Flux 100g, 8.00, 3000
+Copper Solder 500g, 25.00, 3000
+Pipe Wrench 10", 35.00, 3000
+Pipe Wrench 14", 50.00, 3000
+Pipe Wrench 18", 70.00, 3000
+Pipe Wrench 24", 95.00, 3000
+Adjustable Spanner 8", 20.00, 3000
+Adjustable Spanner 10", 28.00, 3000
+Adjustable Spanner 12", 38.00, 3000
+Basin Wrench, 25.00, 3000
+Plumber Snake 15m, 45.00, 3000
+Plumber Snake 30m, 80.00, 3000
+Pipe Cutter 3-28mm, 15.00, 3000
+Pipe Cutter 3-50mm, 25.00, 3000
+Pipe Cutter PVC 32-110mm, 85.00, 3000
+Hacksaw Frame, 15.00, 3000
+Hacksaw Blade 10 pack, 8.00, 3000
+Pipe Bender 15mm, 35.00, 3000
+Pipe Bender 22mm, 55.00, 3000
+Pipe Deburring Tool, 10.00, 3000
+Thread Tape Dispenser, 5.00, 3000
+Plunger Standard, 8.00, 3000
+Plunger Heavy Duty, 15.00, 3000
+Drain Auger 3m, 25.00, 3000
+Drain Auger 15m, 65.00, 3000
+Water Level Detector, 35.00, 3000
+Pipe Detector, 55.00, 3000
+Pipe Clip 15mm, 0.50, 3000
+Pipe Clip 22mm, 0.70, 3000
+Pipe Clip 28mm, 1.00, 3000
+Pipe Clip 32mm, 1.20, 3000
+Pipe Clip 50mm, 1.80, 3000
+Pipe Clip 110mm, 3.50, 3000
+Pipe Bracket 15mm, 1.00, 3000
+Pipe Bracket 22mm, 1.50, 3000
+Pipe Bracket 28mm, 2.00, 3000
+Pipe Lagging 15mm (1m), 2.50, 3000
+Pipe Lagging 22mm (1m), 3.50, 3000
+Pipe Lagging 28mm (1m), 4.50, 3000
+Pipe Insulation Tape, 5.00, 3000
+Drain Cover Plastic 100mm, 5.00, 3000
+Drain Cover Stainless 100mm, 12.00, 3000
+Drain Cover Square 150mm, 15.00, 3000
+Access Cover Plastic, 20.00, 3000
+Access Cover Cast Iron, 45.00, 3000
+Water Butt 100L, 65.00, 3000
+Water Butt 200L, 110.00, 3000
+Water Butt Stand, 25.00, 3000
+Water Butt Tap, 8.00, 3000
+Water Butt Connector Kit, 12.00, 3000
+Hose Pipe 12m, 25.00, 3000
+Hose Pipe 18m, 35.00, 3000
+Hose Pipe 25m, 45.00, 3000
+Hose Reel 20m, 55.00, 3000
+Hose Connector 1/2", 3.00, 3000
+Hose Connector 3/4", 4.00, 3000
+Hose Nozzle Adjustable, 8.00, 3000
+Hose Spray Gun, 12.00, 3000
+Garden Tap 1/2", 15.00, 3000
+Garden Tap 3/4", 20.00, 3000
+Irrigation Pipe 16mm (100m), 55.00, 3000
+Irrigation Pipe 20mm (100m), 70.00, 3000
+Drip Emitter 2L/hr, 0.80, 3000
+Drip Emitter 4L/hr, 0.80, 3000
+Drip Emitter 8L/hr, 1.00, 3000
+Sprinkler Head Pop-up, 5.00, 3000
+Sprinkler Head Fixed, 3.50, 3000
+Irrigation Timer, 45.00, 3000
+Soaker Hose 15m, 20.00, 3000
+Irrigation Filter 3/4", 25.00, 3000
+Irrigation Valve 1", 35.00, 3000
+Water Booster Pump 1HP, 480.00, 3000
+Water Booster Pump 1.5HP, 680.00, 3000
+Pressure Tank 24L, 180.00, 3000
+Pressure Tank 50L, 320.00, 3000
+Pressure Tank 100L, 580.00, 3000
+Pressure Switch, 25.00, 3000
+Water Filter Housing 10", 35.00, 3000
+Water Filter Cartridge 10" Sediment, 12.00, 3000
+Water Filter Cartridge 10" Carbon, 15.00, 3000
+Water Filter Cartridge 10" GAC, 18.00, 3000
+Water Filter Housing 20", 55.00, 3000
+Water Filter Cartridge 20" Sediment, 20.00, 3000
+Water Softener Salt 25kg, 45.00, 3000
+Water Test Kit, 15.00, 3000
+Water Chlorination Tablet, 5.00, 3000
+Borehole Casing Pipe 4" (3m), 85.00, 3000
+Borehole Casing Pipe 6" (3m), 140.00, 3000
+Borehole Screen 4", 55.00, 3000
+Borehole Screen 6", 85.00, 3000
+Borehole Cap 4", 15.00, 3000
+Borehole Cap 6", 22.00, 3000
+Submersible Pump Cable 1.5mm (100m), 95.00, 3000
+Submersible Pump Cable 2.5mm (100m), 145.00, 3000
+Control Panel for Pump 1HP, 120.00, 3000
+Control Panel for Pump 2HP, 180.00, 3000
+Float Switch, 20.00, 3000
+Level Controller, 55.00, 3000
+Water Level Sensor, 35.00, 3000
+Pipe Support Saddle 50mm, 3.00, 3000
+Pipe Support Saddle 75mm, 4.00, 3000
+Pipe Support Saddle 110mm, 6.00, 3000
+Pipe Support Saddle 160mm, 10.00, 3000
+Rubber Gasket 1/2", 1.00, 3000
+Rubber Gasket 3/4", 1.20, 3000
+Rubber Gasket 1", 1.50, 3000
+Rubber Gasket 1.5", 2.00, 3000
+Rubber Gasket 2", 2.50, 3000
+Rubber Gasket 3", 3.50, 3000
+Rubber Washer 1/2", 0.50, 3000
+Rubber Washer 3/4", 0.70, 3000
+Rubber Washer 1", 1.00, 3000
+O-Ring Assortment Set, 8.00, 3000
+Packing Rope PTFE 5m, 5.00, 3000
+Joint Compound 400ml, 10.00, 3000
+Drain Plug 1.25", 3.00, 3000
+Drain Plug 1.5", 3.50, 3000
+Drain Plug 2", 4.50, 3000
+Tank Connector 1/2", 5.00, 3000
+Tank Connector 3/4", 6.00, 3000
+Tank Connector 1", 8.00, 3000
+Tank Connector 1.5", 11.00, 3000
+Tank Connector 2", 14.00, 3000
+Overflow Pipe 21mm (3m), 8.00, 3000
+Overflow Pipe 36mm (3m), 12.00, 3000
+Overflow Bend 21mm, 2.00, 3000
+Overflow Bend 36mm, 3.00, 3000
+Overflow Tee 21mm, 2.50, 3000
+Waste Pipe 32mm (3m), 15.00, 3000
+Waste Pipe 40mm (3m), 20.00, 3000
+Waste Pipe 50mm (3m), 28.00, 3000
+Waste Bend 90° 32mm, 4.00, 3000
+Waste Bend 90° 40mm, 5.00, 3000
+Waste Bend 90° 50mm, 7.00, 3000
+Waste Tee 32mm, 5.00, 3000
+Waste Tee 40mm, 6.50, 3000
+Waste Tee 50mm, 9.00, 3000
+Waste Coupler 32mm, 3.00, 3000
+Waste Coupler 40mm, 4.00, 3000
+Waste Coupler 50mm, 5.50, 3000
+Waste Reducer 40x32mm, 4.00, 3000
+Waste Reducer 50x40mm, 5.50, 3000
+Waste End Cap 32mm, 2.00, 3000
+Waste End Cap 40mm, 2.50, 3000
+Push Fit Coupling 15mm, 4.00, 3000
+Push Fit Coupling 22mm, 5.50, 3000
+Push Fit Coupling 28mm, 7.00, 3000
+Push Fit Elbow 15mm, 4.50, 3000
+Push Fit Elbow 22mm, 6.00, 3000
+Push Fit Tee 15mm, 5.50, 3000
+Push Fit Tee 22mm, 7.50, 3000
+Push Fit Stop End 15mm, 3.00, 3000
+Push Fit Stop End 22mm, 4.00, 3000
+Push Fit Reducer 22x15mm, 4.00, 3000
+Speedfit Coupling 15mm, 5.00, 3000
+Speedfit Coupling 22mm, 7.00, 3000
+Speedfit Elbow 15mm, 5.50, 3000
+Speedfit Elbow 22mm, 7.50, 3000
+Speedfit Tee 15mm, 6.50, 3000
+Speedfit Tee 22mm, 9.00, 3000
+Speedfit Reducer 22x15mm, 5.00, 3000
+Hep2O Coupling 15mm, 5.00, 3000
+Hep2O Coupling 22mm, 7.00, 3000
+Hep2O Elbow 15mm, 5.50, 3000
+Hep2O Elbow 22mm, 7.50, 3000
+Hep2O Tee 15mm, 6.50, 3000
+Hep2O Tee 22mm, 9.00, 3000
+Thermoplastic Pipe 25mm (50m), 85.00, 3000
+Thermoplastic Pipe 32mm (50m), 115.00, 3000
+Polythene Pipe 25mm (100m), 95.00, 3000
+Polythene Pipe 32mm (100m), 130.00, 3000
+Polythene Pipe 50mm (100m), 200.00, 3000
+Polythene Pipe 63mm (50m), 180.00, 3000
+Polythene Elbow 25mm, 3.50, 3000
+Polythene Elbow 32mm, 4.50, 3000
+Polythene Tee 25mm, 4.50, 3000
+Polythene Tee 32mm, 6.00, 3000
+Polythene Reducer 32x25mm, 4.00, 3000
+Compression Coupler 25mm, 5.00, 3000
+Compression Coupler 32mm, 6.50, 3000
+Compression Coupler 50mm, 10.00, 3000
+Compression Elbow 25mm, 6.00, 3000
+Compression Elbow 32mm, 8.00, 3000
+Compression Tee 25mm, 7.50, 3000
+Compression Tee 32mm, 10.00, 3000
+Compression End Cap 25mm, 3.50, 3000
+Compression End Cap 32mm, 4.50, 3000
+Compression Reducer 32x25mm, 5.00, 3000
+Saddle Clamp 25mm, 4.00, 3000
+Saddle Clamp 32mm, 5.00, 3000
+Saddle Clamp 50mm, 8.00, 3000
+Saddle Clamp 63mm, 11.00, 3000
+Saddle Clamp 110mm, 18.00, 3000
+Service Saddle 25mm, 6.00, 3000
+Service Saddle 32mm, 8.00, 3000
+Service Saddle 50mm, 12.00, 3000
+Service Saddle 63mm, 16.00, 3000
+Water Connection Strap 25mm, 5.00, 3000
+Water Connection Strap 32mm, 6.50, 3000
+Water Connection Strap 50mm, 10.00, 3000
+Repair Clamp 25mm, 8.00, 3000
+Repair Clamp 32mm, 10.00, 3000
+Repair Clamp 50mm, 15.00, 3000
+Repair Clamp 63mm, 20.00, 3000
+Repair Clamp 110mm, 35.00, 3000
+Stainless Steel Clamp 1", 5.00, 3000
+Stainless Steel Clamp 2", 7.00, 3000
+Stainless Steel Clamp 3", 10.00, 3000
+Stainless Steel Clamp 4", 14.00, 3000
+Hose Clamp 20-32mm, 2.00, 3000
+Hose Clamp 32-50mm, 2.50, 3000
+Hose Clamp 50-70mm, 3.00, 3000
+Hose Clamp 70-90mm, 3.50, 3000
+Plumbing Adhesive 500ml, 18.00, 3000
+Waterproof Tape 50mm, 8.00, 3000
+Waterproof Membrane 1m x 1m, 25.00, 3000
+Bitumen Sealant 310ml, 12.00, 3000
+Flexi Hose 300mm 1/2", 8.00, 3000
+Flexi Hose 500mm 1/2", 10.00, 3000
+Flexi Hose 300mm 3/4", 10.00, 3000
+Flexi Hose 500mm 3/4", 12.00, 3000
+Flexi Hose 300mm 1", 12.00, 3000
+Flexi Hose 500mm 1", 15.00, 3000
+Corrugated Hose 1/2" (3m), 20.00, 3000
+Corrugated Hose 3/4" (3m), 28.00, 3000
+Corrugated Hose 1" (3m), 38.00, 3000
+Suction Hose 1" (3m), 25.00, 3000
+Suction Hose 1.5" (3m), 35.00, 3000
+Suction Hose 2" (3m), 50.00, 3000
+Suction Hose Strainer 1", 8.00, 3000
+Suction Hose Strainer 1.5", 12.00, 3000
+Suction Hose Strainer 2", 16.00, 3000
+Delivery Hose 1" (3m), 22.00, 3000
+Delivery Hose 1.5" (3m), 32.00, 3000
+Delivery Hose 2" (3m), 45.00, 3000
+Hose Barb 1/2" x 1/2", 2.50, 3000
+Hose Barb 3/4" x 3/4", 3.00, 3000
+Hose Barb 1" x 1", 4.00, 3000
+Camlock Coupling 1", 15.00, 3000
+Camlock Coupling 1.5", 20.00, 3000
+Camlock Coupling 2", 28.00, 3000
+Quick Connect Coupling 1/2", 6.00, 3000
+Quick Connect Coupling 3/4", 8.00, 3000
+Quick Connect Coupling 1", 11.00, 3000
+Plumbing Torch, 45.00, 3000
+Blow Lamp Refillable, 35.00, 3000
+Gas Canister 220g, 12.00, 3000
+Gas Canister 450g, 20.00, 3000
+Pipe Freezing Kit, 55.00, 3000
+Pipe Threading Die 1/2", 25.00, 3000
+Pipe Threading Die 3/4", 30.00, 3000
+Pipe Threading Die 1", 38.00, 3000
+Pipe Threading Die 1.5", 50.00, 3000
+Pipe Threading Die 2", 65.00, 3000
+Thread Tap Set, 35.00, 3000
+Pipe Vise, 85.00, 3000
+Bench Vise 4", 120.00, 3000
+Spirit Level 600mm, 20.00, 3000
+Spirit Level 1200mm, 35.00, 3000
+Pipe Marker Tape, 5.00, 3000
+Warning Tape Water, 8.00, 3000
+Warning Tape Gas, 8.00, 3000
+Cable Ties 100 pack, 5.00, 3000
+Duct Tape 50mm, 6.00, 3000
+Plumber Safety Gloves, 8.00, 3000
+Knee Pads, 15.00, 3000
+Safety Goggles, 10.00, 3000
+Work Light LED, 35.00, 3000
+Torch LED, 15.00, 3000
 
 Format: Product Name, Price, Quantity
 - Product Name: Descriptive name for the item
