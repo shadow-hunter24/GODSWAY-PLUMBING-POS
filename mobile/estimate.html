@@ -102,8 +102,9 @@
   .btn-success:hover  { background: #196f3d; border-color: #196f3d; }
 
   .total-bar { font-size: 1.1rem; }
-  #recent-list .estimate-row { cursor: pointer; transition: background 0.15s; }
+  #recent-list .estimate-row { cursor: default; transition: background 0.15s; }
   #recent-list .estimate-row:hover { background: #f8f9fa; }
+  #recent-list .estimate-row .btn { white-space: nowrap; font-size: 0.8rem; }
   .estimate-detail { background: #fff; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 0.75rem; }
   .hidden { display: none !important; }
   #sale-card .sale-heading { color: var(--brand-dark); font-weight: 700; }
@@ -955,20 +956,22 @@
         var showSell = (est.status === 'draft' || est.status === 'printed');
         var showEdit = (est.status === 'draft' || est.status === 'printed');
         row.innerHTML =
-          '<div class="d-flex justify-content-between align-items-center">' +
+          '<div class="d-flex justify-content-between align-items-center mb-1">' +
           '<strong>' + esc(est.estimate_number) + '</strong>' +
-          '<div class="d-flex align-items-center gap-2">' +
+          '<span class="badge text-bg-' + badgeColor + '">' + badgeLabel + '</span>' +
+          '</div>' +
+          '<div class="d-flex justify-content-between align-items-center mb-1">' +
+          '<span class="text-muted small">' + esc(est.customer_name || '—') + '</span>' +
           '<span class="fw-bold text-danger">' + money(est.total) + '</span>' +
-          '<button class="btn btn-outline-secondary btn-sm view-btn" data-est-id="' + est.id + '" title="View estimate"><i class="bi bi-eye"></i> View</button>' +
-          (showSell ? '<button class="btn btn-success btn-sm sell-btn" data-est-id="' + est.id + '" title="Sell this estimate"><i class="bi bi-cart"></i> Sell</button>' : '') +
-          (showEdit ? '<button class="btn btn-warning btn-sm edit-btn" data-est-id="' + est.id + '" title="Edit estimate"><i class="bi bi-pencil"></i> Edit</button>' : '') +
-          '</div></div>' +
-          '<div class="d-flex justify-content-between text-muted small">' +
-          '<span>' + esc(est.customer_name || '—') + '</span>' +
-          '<span class="badge text-bg-' + badgeColor + '">' + badgeLabel + '</span></div>' +
-          '<div class="text-muted small">' +
+          '</div>' +
+          '<div class="text-muted small mb-2">' +
           esc((est.created_at || '').replace('T', ' ').substring(0, 16)) +
           (est.created_by_username ? ' &bull; ' + esc(est.created_by_username) : '') +
+          '</div>' +
+          '<div class="d-flex gap-2">' +
+          '<button class="btn btn-outline-secondary btn-sm flex-fill view-btn" data-est-id="' + est.id + '"><i class="bi bi-eye"></i> View</button>' +
+          (showSell ? '<button class="btn btn-success btn-sm flex-fill sell-btn" data-est-id="' + est.id + '"><i class="bi bi-cart"></i> Sell</button>' : '') +
+          (showEdit ? '<button class="btn btn-warning btn-sm flex-fill edit-btn" data-est-id="' + est.id + '"><i class="bi bi-pencil"></i> Edit</button>' : '') +
           '</div>';
 
         // Sell button click
