@@ -1055,7 +1055,7 @@
       '<td colspan="3" style="padding:6px 8px;border:1px solid #ccc;text-align:right;">TOTAL</td>' +
       '<td style="padding:6px 8px;border:1px solid #ccc;text-align:right;">GH&#x20B5; ' + Number(full.total || total).toFixed(2) + '</td>' +
       '</tr></tfoot></table>' +
-      '<p class="footer">QUOTATION ONLY &mdash; NOT A RECEIPT</p>' +
+      '<p class="footer">Thank you for choosing us!</p>' +
       '</body></html>';
 
     // Build a plain-text summary for Web Share API
@@ -1068,7 +1068,7 @@
       shareText += (it.product_name || '') + ' x' + (it.quantity || 0) +
         ' @ GH₵' + Number(it.unit_price || 0).toFixed(2) + '\n';
     });
-    shareText += '\nTOTAL: GH₵' + Number(full.total || 0).toFixed(2) + '\nQUOTATION ONLY - NOT A RECEIPT';
+    shareText += '\nTOTAL: GH₵' + Number(full.total || 0).toFixed(2);
 
     // Open print window
     var pw = window.open('', '_blank');
