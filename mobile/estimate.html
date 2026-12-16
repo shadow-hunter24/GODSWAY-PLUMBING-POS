@@ -159,6 +159,22 @@
   }
   .pos-result-row:last-child { border-bottom: 0; }
   .pos-result-row:hover { background: #f8f9fa; }
+
+  /* ── estimate view overlay ──────────────────────────────── */
+  #estimate-view-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #fff; z-index: 1000; overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  #estimate-view-overlay.hidden { display: none !important; }
+  .est-overlay-header {
+    background: var(--brand-dark); color: #fff;
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .est-overlay-header .est-ov-title { font-weight: 700; font-size: 1rem; flex: 1; }
+  .est-overlay-body { padding: 1rem; flex: 1; }
 </style>
 </head>
 <body>
@@ -427,6 +443,46 @@
     </div>
 
   </div><!-- /tab-sale -->
+
+  <!-- ══ Estimate view overlay ═══════════════════════════════ -->
+  <div id="estimate-view-overlay" class="hidden">
+    <div class="est-overlay-header">
+      <span class="est-ov-title" id="ov-est-number">EST-0000</span>
+      <span id="ov-est-badge" class="badge text-bg-danger">Pending</span>
+      <button id="ov-share-btn" class="btn btn-sm btn-outline-light"><i class="bi bi-share"></i> Share / PDF</button>
+      <button id="ov-close-btn" class="btn btn-sm btn-outline-light ms-auto">&times; Close</button>
+    </div>
+    <div class="est-overlay-body">
+      <div class="mb-2" id="ov-customer-info"></div>
+      <div class="mb-2 text-muted small" id="ov-meta"></div>
+      <div class="table-responsive mb-2">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th style="width:50px">Qty</th>
+              <th style="width:80px">Unit</th>
+              <th class="text-end" style="width:80px">Total</th>
+            </tr>
+          </thead>
+          <tbody id="ov-items-body"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-end fw-bold">Subtotal</td>
+              <td class="text-end fw-bold text-danger" id="ov-subtotal">GH&#x20B5; 0.00</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="text-end fw-bold">Total</td>
+              <td class="text-end fw-bold text-danger" id="ov-total">GH&#x20B5; 0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div id="ov-sell-btn-wrap" class="hidden">
+        <button id="ov-sell-btn" class="btn btn-success w-100 mt-2"><i class="bi bi-cart"></i> Sell this estimate</button>
+      </div>
+    </div>
+  </div>
 
 </div><!-- /app -->
 
@@ -834,6 +890,7 @@
           '<strong>' + esc(est.estimate_number) + '</strong>' +
           '<div class="d-flex align-items-center gap-2">' +
           '<span class="fw-bold text-danger">' + money(est.total) + '</span>' +
+          '<button class="btn btn-outline-secondary btn-sm view-btn" data-est-id="' + est.id + '" title="View estimate"><i class="bi bi-eye"></i> View</button>' +
           (showSell ? '<button class="btn btn-success btn-sm sell-btn" data-est-id="' + est.id + '" title="Sell this estimate"><i class="bi bi-cart"></i> Sell</button>' : '') +
           '</div></div>' +
           '<div class="d-flex justify-content-between text-muted small">' +
@@ -853,34 +910,16 @@
           });
         }
 
-        row.addEventListener('click', function () {
-          if (recentExpanded === est.id) {
-            recentExpanded = null;
-            loadRecent();
-            return;
-          }
-          recentExpanded = est.id;
-          var detailEl = document.createElement('div');
-          detailEl.className = 'estimate-detail mt-2 small';
-          detailEl.textContent = 'Loading…';
-          row.appendChild(detailEl);
-          apiFetch(API + '?id=' + encodeURIComponent(est.id)).then(function (full) {
-            var html = '<div class="fw-semibold mb-1">' + esc(full.estimate_number) +
-              ' — ' + esc(full.customer_name || '—') +
-              (full.customer_phone ? ' (' + esc(full.customer_phone) + ')' : '') + '</div>';
-            html += '<table class="table table-sm mb-1"><tbody>';
-            (full.items || []).forEach(function (it) {
-              html += '<tr><td>' + esc(it.product_name || '(no name)') +
-                (it.sku ? ' <span class="text-muted">[' + esc(it.sku) + ']</span>' : '') + '</td>' +
-                '<td class="text-end text-nowrap">' + it.quantity + ' × ' + money(it.unit_price) + '</td>' +
-                '<td class="text-end text-nowrap fw-semibold">' + money(it.total_price) + '</td></tr>';
-            });
-            html += '</tbody></table>' +
-              '<div class="text-end fw-bold text-danger">Total: ' + money(full.total) + '</div>';
-            detailEl.innerHTML = html;
-          }).catch(function () {
-            detailEl.textContent = 'Could not load estimate.';
+        var viewBtn = row.querySelector('.view-btn');
+        if (viewBtn) {
+          viewBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            openEstimateOverlay(est.id);
           });
+        }
+
+        row.addEventListener('click', function () {
+          openEstimateOverlay(est.id);
         });
         host.appendChild(row);
       });
@@ -888,6 +927,152 @@
       $('recent-list').innerHTML = '<div class="text-danger small">Could not load recent estimates.</div>';
     });
   }
+
+  // ── estimate view overlay ─────────────────────────────────
+  var currentOverlayEst = null;
+
+  function openEstimateOverlay(estimateId) {
+    currentOverlayEst = estimateId;
+    var ov = $('estimate-view-overlay');
+    $('ov-items-body').innerHTML = '<tr><td colspan="4" class="text-muted">Loading&hellip;</td></tr>';
+    $('ov-customer-info').innerHTML = '';
+    $('ov-meta').innerHTML = '';
+    $('ov-est-number').textContent = 'Loading…';
+    $('ov-sell-btn-wrap').classList.add('hidden');
+    ov.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    apiFetch(API + '?id=' + encodeURIComponent(estimateId)).then(function(full) {
+      $('ov-est-number').textContent = full.estimate_number || '';
+      var badgeColor = full.status === 'printed' ? 'secondary' : full.status === 'sold' ? 'success' : 'danger';
+      var badgeLabel = full.status === 'draft' ? 'Pending' : full.status === 'printed' ? 'Printed' : full.status === 'sold' ? 'Sold' : esc(full.status);
+      var badge = $('ov-est-badge');
+      badge.className = 'badge text-bg-' + badgeColor;
+      badge.textContent = badgeLabel;
+      $('ov-customer-info').innerHTML =
+        '<div class="fw-semibold">' + esc(full.customer_name || '—') + '</div>' +
+        (full.customer_phone ? '<div class="text-muted small"><i class="bi bi-telephone"></i> ' + esc(full.customer_phone) + '</div>' : '');
+      $('ov-meta').textContent =
+        'Created by: ' + (full.created_by_username || '—') +
+        ' on ' + (full.created_at || '').replace('T', ' ').substring(0, 16);
+      var tbody = $('ov-items-body');
+      tbody.innerHTML = '';
+      (full.items || []).forEach(function(it) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td class="small">' + esc(it.product_name || '(no name)') + '</td>' +
+          '<td>' + (it.quantity || 0) + '</td>' +
+          '<td>' + money(it.unit_price) + '</td>' +
+          '<td class="text-end fw-semibold text-danger small">' + money(it.total_price) + '</td>';
+        tbody.appendChild(tr);
+      });
+      $('ov-subtotal').textContent = money(full.subtotal || full.total);
+      $('ov-total').textContent = money(full.total);
+      if (full.status === 'draft' || full.status === 'printed') {
+        $('ov-sell-btn-wrap').classList.remove('hidden');
+      }
+      ov._estimateData = full;
+    }).catch(function() {
+      $('ov-items-body').innerHTML = '<tr><td colspan="4" class="text-danger small">Could not load estimate.</td></tr>';
+    });
+  }
+
+  function closeEstimateOverlay() {
+    $('estimate-view-overlay').classList.add('hidden');
+    document.body.style.overflow = '';
+    currentOverlayEst = null;
+  }
+
+  $('ov-close-btn').addEventListener('click', closeEstimateOverlay);
+
+  $('ov-sell-btn').addEventListener('click', function() {
+    var id = currentOverlayEst;
+    closeEstimateOverlay();
+    openSaleCard(id);
+  });
+
+  $('ov-share-btn').addEventListener('click', function() {
+    var ov = $('estimate-view-overlay');
+    var full = ov._estimateData;
+    if (!full) { alert('Estimate data not loaded yet.'); return; }
+
+    // Build print-friendly HTML
+    var itemRows = '';
+    var total = 0;
+    (full.items || []).forEach(function(it) {
+      var lt = (it.quantity || 0) * (it.unit_price || 0);
+      total += lt;
+      itemRows +=
+        '<tr>' +
+        '<td style="padding:4px 8px;border:1px solid #ccc;">' + esc(it.product_name || '') + '</td>' +
+        '<td style="padding:4px 8px;border:1px solid #ccc;text-align:center;">' + (it.quantity || 0) + '</td>' +
+        '<td style="padding:4px 8px;border:1px solid #ccc;text-align:right;">GH&#x20B5; ' + Number(it.unit_price || 0).toFixed(2) + '</td>' +
+        '<td style="padding:4px 8px;border:1px solid #ccc;text-align:right;">GH&#x20B5; ' + Number(lt).toFixed(2) + '</td>' +
+        '</tr>';
+    });
+
+    var printHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Estimate ' + esc(full.estimate_number || '') + '</title>' +
+      '<style>body{font-family:Arial,sans-serif;padding:20px;max-width:600px;margin:0 auto;}' +
+      'h1{font-size:1.1rem;margin:0;}h2{font-size:0.9rem;color:#555;margin:0 0 4px;}' +
+      '.co-name{font-size:1rem;font-weight:700;}' +
+      'table{width:100%;border-collapse:collapse;margin-top:12px;}' +
+      'th{background:#c0392b;color:#fff;padding:6px 8px;text-align:left;border:1px solid #ccc;}' +
+      '.footer{margin-top:16px;font-size:0.75rem;color:#888;text-align:center;}' +
+      '.total-row{font-weight:700;background:#f8f8f8;}' +
+      '@media print{body{padding:0;}}</style></head><body>' +
+      '<div style="text-align:center;border-bottom:2px solid #c0392b;padding-bottom:8px;margin-bottom:12px;">' +
+      '<div class="co-name">' + esc(companySettings.name) + '</div>' +
+      '<div style="font-size:0.8rem;color:#555;">' + esc(companySettings.subtitle) + '</div>' +
+      '<div style="font-size:0.78rem;color:#555;">' + esc(companySettings.location) + '</div>' +
+      '<div style="font-size:0.78rem;color:#555;">' + esc(companySettings.phone) + '</div>' +
+      '</div>' +
+      '<h2 style="margin:0 0 2px;">QUOTATION / ESTIMATE</h2>' +
+      '<div style="font-size:0.9rem;"><strong>' + esc(full.estimate_number || '') + '</strong></div>' +
+      '<div style="font-size:0.85rem;margin-top:4px;">Customer: <strong>' + esc(full.customer_name || '') + '</strong>' +
+      (full.customer_phone ? ' &bull; ' + esc(full.customer_phone) : '') + '</div>' +
+      '<div style="font-size:0.78rem;color:#888;">Date: ' + esc((full.created_at || '').replace('T',' ').substring(0,16)) + '</div>' +
+      '<table><thead><tr>' +
+      '<th>Product</th><th style="text-align:center;width:50px;">Qty</th>' +
+      '<th style="text-align:right;width:90px;">Unit Price</th>' +
+      '<th style="text-align:right;width:90px;">Total</th>' +
+      '</tr></thead><tbody>' + itemRows + '</tbody>' +
+      '<tfoot><tr class="total-row">' +
+      '<td colspan="3" style="padding:6px 8px;border:1px solid #ccc;text-align:right;">TOTAL</td>' +
+      '<td style="padding:6px 8px;border:1px solid #ccc;text-align:right;">GH&#x20B5; ' + Number(full.total || total).toFixed(2) + '</td>' +
+      '</tr></tfoot></table>' +
+      '<p class="footer">QUOTATION ONLY &mdash; NOT A RECEIPT</p>' +
+      '</body></html>';
+
+    // Build a plain-text summary for Web Share API
+    var shareText = companySettings.name + '\n' +
+      'Estimate: ' + (full.estimate_number || '') + '\n' +
+      'Customer: ' + (full.customer_name || '') + '\n' +
+      (full.customer_phone ? 'Phone: ' + full.customer_phone + '\n' : '') +
+      '\nItems:\n';
+    (full.items || []).forEach(function(it) {
+      shareText += (it.product_name || '') + ' x' + (it.quantity || 0) +
+        ' @ GH₵' + Number(it.unit_price || 0).toFixed(2) + '\n';
+    });
+    shareText += '\nTOTAL: GH₵' + Number(full.total || 0).toFixed(2) + '\nQUOTATION ONLY - NOT A RECEIPT';
+
+    // Open print window
+    var pw = window.open('', '_blank');
+    if (pw) {
+      pw.document.write(printHtml);
+      pw.document.close();
+      pw.focus();
+      setTimeout(function() { pw.print(); }, 500);
+    }
+
+    // Also try Web Share API (Android/iOS share sheet including WhatsApp)
+    if (navigator.share) {
+      navigator.share({
+        title: 'Estimate ' + (full.estimate_number || ''),
+        text: shareText
+      }).catch(function() { /* user dismissed — that's fine */ });
+    } else if (!pw) {
+      alert('Use your browser\'s print/share option to save as PDF.');
+    }
+  });
 
   // ── sale card helpers ─────────────────────────────────────
   function mainSections() {

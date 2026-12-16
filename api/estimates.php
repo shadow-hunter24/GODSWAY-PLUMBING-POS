@@ -99,10 +99,16 @@ try {
                     $q = (int)$m[1];
                     if ($q > 0 && $q <= 9999) { $qty = $q; $line = trim($m[2]); }
                 } else {
-                    // trailing "x 3"
-                    if (preg_match('/^(.+?)\s+[xX]\s*(\d+)$/u', $line, $m2)) {
-                        $q = (int)$m2[2];
-                        if ($q > 0 && $q <= 9999) { $qty = $q; $line = trim($m2[1]); }
+                    // hyphen or equals: "product name - 5" or "product name = 5"
+                    if (preg_match('/^(.+?)\s+[-=]\s*(\d+)$/', $line, $mhe)) {
+                        $q = (int)$mhe[2];
+                        if ($q > 0 && $q <= 9999) { $qty = $q; $line = trim($mhe[1]); }
+                    } else {
+                        // trailing "x 3"
+                        if (preg_match('/^(.+?)\s+[xX]\s*(\d+)$/u', $line, $m2)) {
+                            $q = (int)$m2[2];
+                            if ($q > 0 && $q <= 9999) { $qty = $q; $line = trim($m2[1]); }
+                        }
                     }
                 }
                 $found = find_product_matches($line, $products);
