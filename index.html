@@ -1852,6 +1852,13 @@
           
           <form id="form-bulk-import">
             <div class="mb-3">
+              <label class="form-label">Import from File <span class="text-muted small">(optional)</span></label>
+              <input type="file" class="form-control" id="bulk-import-file" accept=".txt,.csv"
+                onchange="loadBulkImportFile(this)">
+              <div class="form-text">Select a <strong>.txt</strong> or <strong>.csv</strong> file — contents will fill the text box below automatically.</div>
+            </div>
+
+            <div class="mb-3">
               <label class="form-label">Product List</label>
               <textarea class="form-control" id="bulk-import-text" rows="12" placeholder="Pressure Pipe 3&quot;, 270.00, 50
 Pipe 3&quot;, 75.00, 100
@@ -3512,10 +3519,27 @@ Tee 3&quot;, 14.00, 20"></textarea>
       alert(msg);
     }
 
+    // Load bulk import file into textarea
+    function loadBulkImportFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('bulk-import-text').value = e.target.result;
+        // Auto-preview after file loads
+        parseImportText();
+      };
+      reader.onerror = function() {
+        alert('Could not read file. Please try again.');
+      };
+      reader.readAsText(file);
+    }
+
     function closeBulkImportModal() {
       const modal = bootstrap.Modal.getInstance(document.getElementById('modal-bulk-import'));
       if (modal) modal.hide();
       document.getElementById('bulk-import-text').value = '';
+      document.getElementById('bulk-import-file').value = '';
       document.getElementById('import-preview').classList.add('d-none');
       document.getElementById('btn-execute-import').disabled = true;
       window.bulkImportProducts = null;
