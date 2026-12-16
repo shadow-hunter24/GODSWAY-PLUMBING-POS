@@ -449,7 +449,7 @@
     <div class="est-overlay-header">
       <span class="est-ov-title" id="ov-est-number">EST-0000</span>
       <span id="ov-est-badge" class="badge text-bg-danger">Pending</span>
-      <button id="ov-share-btn" class="btn btn-sm btn-outline-light"><i class="bi bi-share"></i> Share / PDF</button>
+      <button id="ov-share-btn" class="btn btn-sm btn-outline-light"><i class="bi bi-file-pdf"></i> Save as PDF</button>
       <button id="ov-close-btn" class="btn btn-sm btn-outline-light ms-auto">&times; Close</button>
     </div>
     <div class="est-overlay-body">
@@ -1070,7 +1070,7 @@
         text: shareText
       }).catch(function() { /* user dismissed — that's fine */ });
     } else if (!pw) {
-      alert('Use your browser\'s print/share option to save as PDF.');
+      alert('Use your browser\'s print option to save as PDF.');
     }
   });
 
