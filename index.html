@@ -3995,17 +3995,26 @@ Tee 3&quot;, 14.00, 20"></textarea>
 
           <!-- Items -->
           <div style="margin-bottom: 8px;">
-            ${est.items && est.items.length > 0 ? est.items.map(item => `
-              <div style="margin-bottom: 4px;">
-                <div style="font-weight: bold; font-size: 10px; word-wrap: break-word;">
-                  ${escapeHtml(item.product_name || 'Item')}
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 9px;">
-                  <span>${item.quantity} x GH&#8373;${Number(item.unit_price).toFixed(2)}</span>
-                  <span>GH&#8373;${Number(item.total_price).toFixed(2)}</span>
-                </div>
-              </div>
-            `).join('') : '<div style="text-align:center;font-style:italic;">No items</div>'}
+            <table style="width:100%;border-collapse:collapse;font-size:10px;">
+              <thead>
+                <tr>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:left;">Item</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:center;">Qty</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:right;">Price</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${est.items && est.items.length > 0 ? est.items.map(item => `
+                  <tr>
+                    <td style="padding:2px 2px;font-size:10px;word-break:break-word;">${escapeHtml(item.product_name || 'Item')}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:center;">${item.quantity}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:right;">GH&#8373;${Number(item.unit_price).toFixed(2)}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:right;white-space:nowrap;">GH&#8373;${Number(item.total_price).toFixed(2)}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="4" style="text-align:center;font-style:italic;">No items</td></tr>'}
+              </tbody>
+            </table>
           </div>
 
           <div style="margin: 6px 0; font-size: 8px;">================================</div>
@@ -4082,20 +4091,20 @@ Tee 3&quot;, 14.00, 20"></textarea>
 
       // Build thermal receipt HTML — same approach as printReceipt()
       const itemsHtml = (est.items || []).map(item => {
-        const name = escapeHtml(item.product_name || 'Unknown item');
-        const sku  = item.sku ? ` [${escapeHtml(item.sku)}]` : '';
-        const qty  = item.quantity;
+        const name  = escapeHtml(item.product_name || 'Unknown item');
+        const sku   = item.sku ? ` [${escapeHtml(item.sku)}]` : '';
+        const qty   = item.quantity;
         const price = formatCurrency(item.unit_price);
         const total = formatCurrency(item.total_price);
         return `<tr>
-          <td style="padding:1px 2px;font-size:11px;">${name}${sku}<br>
-            <span style="font-size:10px;">${qty} x ${price}</span>
-          </td>
-          <td style="padding:1px 2px;font-size:11px;text-align:right;white-space:nowrap;">${total}</td>
+          <td style="padding:2px 2px;font-size:10px;word-break:break-word;">${name}${sku}</td>
+          <td style="padding:2px 2px;font-size:10px;text-align:center;">${qty}</td>
+          <td style="padding:2px 2px;font-size:10px;text-align:right;white-space:nowrap;">${price}</td>
+          <td style="padding:2px 2px;font-size:10px;text-align:right;white-space:nowrap;">${total}</td>
         </tr>`;
       }).join('');
 
-      const divider = `<tr><td colspan="2"><div style="border-top:1px dashed #000;margin:3px 0;"></div></td></tr>`;
+      const divider = `<tr><td colspan="4"><div style="border-top:1px dashed #000;margin:3px 0;"></div></td></tr>`;
 
       const receiptHTML = `
         <div class="receipt-print" style="font-family:'Courier New',monospace;max-width:280px;margin:0 auto;font-size:11px;line-height:1.2;color:#000;">
@@ -4119,6 +4128,8 @@ Tee 3&quot;, 14.00, 20"></textarea>
             <thead>
               <tr>
                 <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:left;">Item</th>
+                <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:center;">Qty</th>
+                <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:right;">Price</th>
                 <th style="border-bottom:1px solid #000;padding:1px 2px;font-size:10px;text-align:right;">Total</th>
               </tr>
             </thead>
@@ -4126,11 +4137,11 @@ Tee 3&quot;, 14.00, 20"></textarea>
               ${itemsHtml}
               ${divider}
               <tr>
-                <td style="padding:1px 2px;font-size:11px;">Subtotal</td>
+                <td colspan="3" style="padding:1px 2px;font-size:11px;">Subtotal</td>
                 <td style="padding:1px 2px;font-size:11px;text-align:right;">${formatCurrency(est.subtotal)}</td>
               </tr>
               <tr>
-                <td style="padding:2px 2px;font-size:12px;font-weight:bold;">TOTAL</td>
+                <td colspan="3" style="padding:2px 2px;font-size:12px;font-weight:bold;">TOTAL</td>
                 <td style="padding:2px 2px;font-size:12px;font-weight:bold;text-align:right;border-top:1px solid #000;">${formatCurrency(est.total)}</td>
               </tr>
             </tbody>
@@ -4501,19 +4512,28 @@ Tee 3&quot;, 14.00, 20"></textarea>
           </div>
           ` : ''}
 
-          <!-- Items List -->
+          <!-- Items Table -->
           <div style="margin-bottom: 8px;">
-            ${receipt.items && receipt.items.length > 0 ? receipt.items.map((item) => `
-              <div style="margin-bottom: 4px;">
-                <div style="font-weight: bold; font-size: 10px; word-wrap: break-word;">
-                  ${item.product_name || 'Product'}
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 9px;">
-                  <span>${item.quantity} x GH₵${item.unit_price.toFixed(2)}</span>
-                  <span>GH₵${item.total_price.toFixed(2)}</span>
-                </div>
-              </div>
-            `).join('') : '<div style="text-align: center; font-style: italic;">No items</div>'}
+            <table style="width:100%;border-collapse:collapse;font-size:10px;">
+              <thead>
+                <tr>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:left;">Item</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:center;">Qty</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:right;">Price</th>
+                  <th style="border-bottom:1px solid #000;padding:1px 2px;text-align:right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${receipt.items && receipt.items.length > 0 ? receipt.items.map((item) => `
+                  <tr>
+                    <td style="padding:2px 2px;font-size:10px;word-break:break-word;">${item.product_name || 'Product'}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:center;">${item.quantity}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:right;">GH&#8373;${item.unit_price.toFixed(2)}</td>
+                    <td style="padding:2px 2px;font-size:10px;text-align:right;white-space:nowrap;">GH&#8373;${item.total_price.toFixed(2)}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="4" style="text-align:center;font-style:italic;">No items</td></tr>'}
+              </tbody>
+            </table>
           </div>
 
           <!-- Separator -->
