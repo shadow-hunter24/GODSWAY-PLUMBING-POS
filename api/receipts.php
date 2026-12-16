@@ -47,12 +47,20 @@ try {
             }
             $subtotal += $qty * $price;
             // Check available stock
-            $st = $pdo->prepare('SELECT quantity FROM stock WHERE product_id = ?');
+            $st = $pdo->prepare('SELECT s.quantity, p.name FROM stock s JOIN products p ON p.id = s.product_id WHERE s.product_id = ?');
             $st->execute([$pid]);
-            $available = (int)($st->fetchColumn() ?? 0);
+            $row = $st->fetch();
+            $available = (int)(($row['quantity']) ?? 0);
+            $productName = $row ? (string)$row['name'] : "Product #$pid";
             if ($available < $qty) {
                 http_response_code(409);
-                echo json_encode(['error' => 'Insufficient stock', 'product_id' => $pid, 'available' => $available, 'requested' => $qty]);
+                echo json_encode([
+                    'error' => "Insufficient stock for \"{$productName}\" — only {$available} available, you requested {$qty}.",
+                    'product_id' => $pid,
+                    'product_name' => $productName,
+                    'available' => $available,
+                    'requested' => $qty
+                ]);
                 exit;
             }
         }
