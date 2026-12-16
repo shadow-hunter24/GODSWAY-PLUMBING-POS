@@ -183,23 +183,36 @@ try {
         
         try {
             $pdo->beginTransaction();
-            
-            // Delete receipt items first (foreign key constraint)
+
+            // Fetch receipt items BEFORE deleting so we can restock
+            $items = $pdo->prepare('SELECT product_id, quantity FROM receipt_items WHERE receipt_id = ?');
+            $items->execute([$receiptId]);
+            $itemRows = $items->fetchAll();
+
+            // Restock each product — reverse the deduction made at sale time
+            $restock = $pdo->prepare('UPDATE stock SET quantity = quantity + ? WHERE product_id = ?');
+            foreach ($itemRows as $item) {
+                if ((int)$item['product_id'] > 0) {
+                    $restock->execute([(int)$item['quantity'], (int)$item['product_id']]);
+                }
+            }
+
+            // Delete receipt items (foreign key)
             $pdo->prepare('DELETE FROM receipt_items WHERE receipt_id = ?')->execute([$receiptId]);
-            
+
             // Delete the receipt
             $stmt = $pdo->prepare('DELETE FROM receipts WHERE id = ?');
             $stmt->execute([$receiptId]);
-            
+
             if ($stmt->rowCount() === 0) {
                 $pdo->rollBack();
                 http_response_code(404);
                 echo json_encode(['error' => 'Receipt not found']);
                 exit;
             }
-            
+
             $pdo->commit();
-            echo json_encode(['deleted' => true, 'message' => 'Receipt deleted successfully']);
+            echo json_encode(['deleted' => true, 'message' => 'Receipt deleted and stock restocked successfully']);
         } catch (Throwable $e) {
             $pdo->rollBack();
             error_log("Receipt delete error: " . $e->getMessage());
