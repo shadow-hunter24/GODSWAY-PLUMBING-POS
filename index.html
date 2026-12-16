@@ -4168,10 +4168,14 @@ Tee 3&quot;, 14.00, 20"></textarea>
         @media print {
           @page { margin: 0 !important; size: 80mm auto !important; }
           body { margin: 0 !important; padding: 0 !important; background: white !important; font-family: 'Courier New', monospace !important; }
-          * { color: #000000 !important; background: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          .receipt-print { width: 80mm !important; padding: 2mm !important; font-size: 11px !important; font-weight: bold !important; }
+          * { color: #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          .receipt-print { width: 80mm !important; padding: 2mm !important; font-size: 11px !important; font-weight: bold !important; background: white !important; }
+          table { border-collapse: collapse !important; }
+          td, th { border: 1px solid #000000 !important; border-color: #000000 !important; background: white !important; }
         }
         body { font-family: 'Courier New', monospace; padding: 10px; background: white; }
+        table { border-collapse: collapse; }
+        td, th { border: 1px solid #000; }
       `;
       printWindow.document.head.appendChild(style);
 
@@ -4633,35 +4637,43 @@ Tee 3&quot;, 14.00, 20"></textarea>
         // Add thermal printer optimized styles
         const style = printWindow.document.createElement('style');
         style.textContent = `
-          @media print { 
-            @page { 
-              margin: 0 !important; 
-              size: 80mm auto !important; 
-            } 
-            body { 
-              margin: 0 !important; 
-              padding: 0 !important; 
-              background: white !important; 
-              font-family: 'Courier New', monospace !important; 
-            } 
-            * { 
-              color: #000000 !important; 
-              background: white !important; 
-              -webkit-print-color-adjust: exact !important; 
-              print-color-adjust: exact !important; 
-            } 
-            .receipt-print { 
-              width: 80mm !important; 
-              padding: 2mm !important; 
-              font-size: 11px !important; 
-              font-weight: bold !important; 
+          @media print {
+            @page {
+              margin: 0 !important;
+              size: 80mm auto !important;
+            }
+            body {
+              margin: 0 !important;
+              padding: 0 !important;
+              background: white !important;
+              font-family: 'Courier New', monospace !important;
+            }
+            * {
+              color: #000000 !important;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .receipt-print {
+              width: 80mm !important;
+              padding: 2mm !important;
+              font-size: 11px !important;
+              font-weight: bold !important;
+              background: white !important;
+            }
+            table { border-collapse: collapse !important; }
+            td, th {
+              border: 1px solid #000000 !important;
+              border-color: #000000 !important;
+              background: white !important;
             }
           }
-          body { 
-            font-family: 'Courier New', monospace; 
-            padding: 10px; 
+          body {
+            font-family: 'Courier New', monospace;
+            padding: 10px;
             background: white;
           }
+          table { border-collapse: collapse; }
+          td, th { border: 1px solid #000; }
         `;
         printWindow.document.head.appendChild(style);
         
