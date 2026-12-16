@@ -1202,6 +1202,66 @@
             </div>
           </div>
 
+          <!-- Estimate Edit Modal -->
+          <div class="modal fade" id="estimate-edit-modal" tabindex="-1" data-bs-backdrop="static">
+            <div class="modal-dialog modal-lg">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title"><i class="bi bi-pencil"></i> Edit Estimate <span id="eem-est-number"></span></h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <input type="hidden" id="eem-est-id">
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" id="eem-customer-name" placeholder="Customer name">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Phone <span class="text-muted small">(optional)</span></label>
+                      <input type="text" class="form-control" id="eem-customer-phone" placeholder="0XX XXX XXXX">
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Items</label>
+                    <div class="table-responsive">
+                      <table class="table table-sm align-middle" id="eem-items-table">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Product</th>
+                            <th style="width:90px">Qty</th>
+                            <th style="width:110px">Unit Price</th>
+                            <th class="text-end" style="width:100px">Total</th>
+                            <th style="width:40px"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="eem-items-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Add product</label>
+                    <div class="position-relative">
+                      <input type="text" class="form-control" id="eem-product-search" placeholder="Search product name or SKU..." autocomplete="off">
+                      <div id="eem-product-dropdown" class="position-absolute w-100 bg-white border rounded shadow-sm" style="display:none;max-height:200px;overflow-y:auto;z-index:1055;top:100%;"></div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                    <span class="fw-bold">Total</span>
+                    <span class="fw-bold text-danger fs-5" id="eem-running-total">GH&#x20B5; 0.00</span>
+                  </div>
+                  <div id="eem-status" class="small mt-2" style="min-height:1.4rem"></div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="btn btn-warning" id="eem-save-btn" onclick="saveEstimateEdit()">
+                    <i class="bi bi-save"></i> Save Changes
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Delete Confirmation Modal -->
           <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
             <div class="modal-dialog">
@@ -3916,6 +3976,11 @@ Tee 3&quot;, 14.00, 20"></textarea>
               <i class="bi bi-printer"></i>
             </button>
             ${(est.status === 'draft' || est.status === 'printed') ? `
+              <button class="btn btn-sm btn-warning me-1" onclick="openEstimateEditModal(${est.id})" title="Edit Estimate">
+                <i class="bi bi-pencil"></i>
+              </button>
+            ` : ''}
+            ${(est.status === 'draft' || est.status === 'printed') ? `
               <button class="btn btn-sm btn-success me-1" onclick="convertEstimateToSale(${est.id})" title="Convert to Sale">
                 <i class="bi bi-cart"></i>
               </button>
@@ -4228,6 +4293,202 @@ Tee 3&quot;, 14.00, 20"></textarea>
         }, 300);
       } catch (error) {
         alert('Failed to load estimate: ' + error.message);
+      }
+    }
+
+    // ===== Estimate Edit Modal =====
+
+    var eemItems = []; // array of {product_id, product_name, quantity, unit_price}
+
+    function eemMoney(n) {
+      return 'GH\u20B5 ' + (Number(n) || 0).toFixed(2);
+    }
+
+    function eemRecalc() {
+      var tbody = document.getElementById('eem-items-body');
+      if (!tbody) return;
+      var total = 0;
+      var rows = tbody.querySelectorAll('tr[data-eem-idx]');
+      rows.forEach(function(tr) {
+        var idx = parseInt(tr.getAttribute('data-eem-idx'), 10);
+        var qtyEl   = tr.querySelector('input[data-eem-qty]');
+        var priceEl = tr.querySelector('input[data-eem-price]');
+        var qty   = Math.max(1, parseInt(qtyEl ? qtyEl.value : '1', 10) || 1);
+        var price = Math.max(0, parseFloat(priceEl ? priceEl.value : '0') || 0);
+        var lt = qty * price;
+        total += lt;
+        var ltEl = tr.querySelector('[data-eem-linetotal]');
+        if (ltEl) ltEl.textContent = eemMoney(lt);
+        if (eemItems[idx]) {
+          eemItems[idx].quantity   = qty;
+          eemItems[idx].unit_price = price;
+        }
+      });
+      var totEl = document.getElementById('eem-running-total');
+      if (totEl) totEl.textContent = eemMoney(total);
+    }
+
+    function eemRenderItems() {
+      var tbody = document.getElementById('eem-items-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      eemItems.forEach(function(item, i) {
+        var tr = document.createElement('tr');
+        tr.setAttribute('data-eem-idx', i);
+        tr.innerHTML =
+          '<td class="small">' + escapeHtml(item.product_name || '(no name)') + '</td>' +
+          '<td><input type="number" min="1" step="1" value="' + (item.quantity || 1) + '" data-eem-qty="' + i + '" class="form-control form-control-sm"></td>' +
+          '<td><input type="number" min="0" step="0.01" value="' + Number(item.unit_price || 0).toFixed(2) + '" data-eem-price="' + i + '" class="form-control form-control-sm"></td>' +
+          '<td class="text-end fw-semibold text-danger small" data-eem-linetotal>' + eemMoney((item.quantity || 1) * (item.unit_price || 0)) + '</td>' +
+          '<td><button type="button" class="btn btn-sm btn-outline-danger" data-eem-remove="' + i + '" title="Remove"><i class="bi bi-x-lg"></i></button></td>';
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('input[data-eem-qty],input[data-eem-price]').forEach(function(inp) {
+        inp.addEventListener('input', eemRecalc);
+      });
+      tbody.querySelectorAll('[data-eem-remove]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var idx = parseInt(btn.getAttribute('data-eem-remove'), 10);
+          eemItems.splice(idx, 1);
+          eemRenderItems();
+          eemRecalc();
+        });
+      });
+      eemRecalc();
+    }
+
+    async function openEstimateEditModal(id) {
+      var statusEl = document.getElementById('eem-status');
+      statusEl.textContent = '';
+      statusEl.className = 'small mt-2';
+      document.getElementById('eem-items-body').innerHTML = '<tr><td colspan="5" class="text-muted">Loading&hellip;</td></tr>';
+      document.getElementById('eem-est-number').textContent = '';
+      document.getElementById('eem-customer-name').value = '';
+      document.getElementById('eem-customer-phone').value = '';
+      document.getElementById('eem-running-total').textContent = 'GH\u20B5 0.00';
+      document.getElementById('eem-product-search').value = '';
+      document.getElementById('eem-product-dropdown').style.display = 'none';
+      document.getElementById('eem-est-id').value = id;
+      var modal = new bootstrap.Modal(document.getElementById('estimate-edit-modal'));
+      modal.show();
+      try {
+        var est = await apiCall('api/estimates.php?id=' + id);
+        document.getElementById('eem-est-number').textContent = est.estimate_number || '';
+        document.getElementById('eem-customer-name').value = est.customer_name || '';
+        document.getElementById('eem-customer-phone').value = est.customer_phone || '';
+        eemItems = (est.items || []).map(function(it) {
+          return {
+            product_id:   it.product_id || null,
+            product_name: it.product_name || '',
+            quantity:     it.quantity || 1,
+            unit_price:   parseFloat(it.unit_price) || 0
+          };
+        });
+        eemRenderItems();
+      } catch (error) {
+        document.getElementById('eem-items-body').innerHTML = '<tr><td colspan="5" class="text-danger small">Could not load estimate.</td></tr>';
+      }
+    }
+
+    // Product search for edit modal
+    var eemSearchTimer = null;
+    document.addEventListener('DOMContentLoaded', function() {
+      var searchEl = document.getElementById('eem-product-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', function() {
+          clearTimeout(eemSearchTimer);
+          var val = searchEl.value.trim();
+          var dd = document.getElementById('eem-product-dropdown');
+          if (!val) { dd.innerHTML = ''; dd.style.display = 'none'; return; }
+          eemSearchTimer = setTimeout(function() {
+            apiCall('api/products.php?q=' + encodeURIComponent(val) + '&pageSize=20')
+              .then(function(d) {
+                var items = d.items || d.products || (Array.isArray(d) ? d : []);
+                dd.innerHTML = '';
+                if (!items.length) {
+                  dd.innerHTML = '<div class="p-2 text-muted small">No products found.</div>';
+                  dd.style.display = 'block';
+                  return;
+                }
+                items.forEach(function(p) {
+                  var row = document.createElement('div');
+                  row.className = 'p-2 border-bottom';
+                  row.style.cursor = 'pointer';
+                  row.innerHTML =
+                    '<div class="fw-semibold small">' + escapeHtml(p.name) + '</div>' +
+                    '<div class="text-muted" style="font-size:0.75rem">SKU: ' + escapeHtml(p.sku || '') + ' &bull; GH\u20B5 ' + Number(p.unit_price || 0).toFixed(2) + '</div>';
+                  row.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    eemItems.push({
+                      product_id:   p.id,
+                      product_name: p.name,
+                      quantity:     1,
+                      unit_price:   parseFloat(p.unit_price) || 0
+                    });
+                    eemRenderItems();
+                    searchEl.value = '';
+                    dd.innerHTML = '';
+                    dd.style.display = 'none';
+                  });
+                  dd.appendChild(row);
+                });
+                dd.style.display = 'block';
+              })
+              .catch(function() {
+                dd.innerHTML = '<div class="p-2 text-danger small">Search failed.</div>';
+                dd.style.display = 'block';
+              });
+          }, 300);
+        });
+        searchEl.addEventListener('blur', function() {
+          setTimeout(function() {
+            var dd = document.getElementById('eem-product-dropdown');
+            if (dd) { dd.innerHTML = ''; dd.style.display = 'none'; }
+          }, 200);
+        });
+      }
+    });
+
+    async function saveEstimateEdit() {
+      var statusEl = document.getElementById('eem-status');
+      statusEl.className = 'small mt-2 text-danger';
+      statusEl.textContent = '';
+      var id    = parseInt(document.getElementById('eem-est-id').value, 10);
+      var name  = document.getElementById('eem-customer-name').value.trim();
+      var phone = document.getElementById('eem-customer-phone').value.trim();
+      if (!name) { statusEl.textContent = 'Customer name is required.'; return; }
+      if (!eemItems.length) { statusEl.textContent = 'At least one item is required.'; return; }
+      var saveBtn = document.getElementById('eem-save-btn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving\u2026';
+      try {
+        await apiCall('api/estimates.php?id=' + id, {
+          method: 'PUT',
+          body: JSON.stringify({
+            customer_name:  name,
+            customer_phone: phone,
+            items: eemItems.map(function(it) {
+              return {
+                product_id:   it.product_id || null,
+                product_name: it.product_name,
+                quantity:     it.quantity,
+                unit_price:   it.unit_price
+              };
+            })
+          })
+        });
+        statusEl.className = 'small mt-2 text-success fw-semibold';
+        statusEl.textContent = '\u2713 Estimate updated successfully.';
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-save"></i> Save Changes';
+        setTimeout(function() {
+          bootstrap.Modal.getInstance(document.getElementById('estimate-edit-modal')).hide();
+          loadEstimates();
+        }, 900);
+      } catch (error) {
+        statusEl.textContent = error.message || 'Save failed.';
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-save"></i> Save Changes';
       }
     }
 
