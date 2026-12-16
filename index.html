@@ -5528,7 +5528,8 @@ Tee 3&quot;, 14.00, 20"></textarea>
 
       // ── HCI helpers ────────────────────────────────────────────
       // Show/hide password toggle (shared by login, add-user, edit-user)
-      function togglePassword(fieldId, iconId) {
+      // Expose togglePassword globally so onclick= in HTML can call it
+      window.togglePassword = function(fieldId, iconId) {
         const field = document.getElementById(fieldId);
         const icon  = document.getElementById(iconId);
         if (!field) return;
@@ -5540,7 +5541,9 @@ Tee 3&quot;, 14.00, 20"></textarea>
           if (icon) { icon.classList.remove('bi-eye-slash'); icon.classList.add('bi-eye'); }
         }
         field.focus();
-      }
+      };
+      // Keep local alias for internal calls
+      function togglePassword(fieldId, iconId) { window.togglePassword(fieldId, iconId); }
 
       // Wire login toggle button
       document.getElementById('toggle-login-password').addEventListener('click', function() {

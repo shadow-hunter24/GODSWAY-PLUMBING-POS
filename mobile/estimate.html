@@ -225,6 +225,10 @@
           <i class="bi bi-exclamation-triangle"></i> Caps Lock is on
         </div>
       </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="remember-me">
+        <label class="form-check-label small text-muted" for="remember-me">Remember me on this device</label>
+      </div>
       <div id="login-status" class="text-danger small mb-2"></div>
       <button id="login-btn" class="btn btn-primary w-100">
         <span id="login-btn-text"><i class="bi bi-box-arrow-in-right"></i> Sign in</span>
@@ -622,7 +626,17 @@
       body: JSON.stringify({ username: username, password: password })
     }).then(function (d) {
       setLoginLoading(false);
-      if (d.ok) checkAuth(); else $('login-status').textContent = d.message || 'Login failed.';
+      if (d.ok) {
+        // Save credentials if Remember Me is checked
+        if ($('remember-me') && $('remember-me').checked) {
+          localStorage.setItem('gw_remember', JSON.stringify({ username: username, password: password }));
+        } else {
+          localStorage.removeItem('gw_remember');
+        }
+        checkAuth();
+      } else {
+        $('login-status').textContent = d.message || 'Login failed.';
+      }
     }).catch(function (e) {
       setLoginLoading(false);
       $('login-status').textContent = e.message || 'Login failed.';
@@ -637,6 +651,8 @@
   $('logout-btn').addEventListener('click', function () {
     if (!confirm('Sign out?')) return;
     fetch('../api/logout.php').then(function () {
+      // Clear remembered credentials on explicit sign out
+      localStorage.removeItem('gw_remember');
       lines = [];
       location.reload();
     });
@@ -1312,6 +1328,21 @@
   // Load company settings immediately so the login card shows the correct branding
   // before the user logs in (GET api/settings.php is public — no auth required)
   loadCompanySettings();
+
+  // ── Remember Me ───────────────────────────────────────────
+  // Restore saved credentials on page load
+  (function() {
+    var saved = localStorage.getItem('gw_remember');
+    if (saved) {
+      try {
+        var creds = JSON.parse(saved);
+        if (creds.username) $('login-username').value = creds.username;
+        if (creds.password) $('login-password').value = creds.password;
+        $('remember-me').checked = true;
+      } catch(e) {}
+    }
+  })();
+
   checkAuth();
 
   // ── Tab switching ─────────────────────────────────────────
