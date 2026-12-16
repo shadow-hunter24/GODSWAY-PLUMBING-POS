@@ -2332,7 +2332,10 @@ Tee 3&quot;, 14.00, 20"></textarea>
     function showDashboard() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('dashboard-screen').classList.remove('hidden');
-      
+
+      // Load company settings immediately so COMPANY_INFO is correct for all receipts/estimates
+      loadCompanySettings();
+
       // Update user info
       document.getElementById('auth-area').innerHTML = `
         <div class="user-info text-white">
