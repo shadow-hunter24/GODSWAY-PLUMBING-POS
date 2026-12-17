@@ -12,7 +12,8 @@
     "build": "electron-builder --win",
     "build-installer": "npm run precheck && electron-builder --win nsis",
     "build-portable": "npm run precheck && electron-builder --win portable",
-    "build-all": "npm run precheck && electron-builder --win nsis portable"
+    "build-all": "npm run precheck && electron-builder --win nsis portable",
+    "build-protected": "build-protected.bat"
   },
   "build": {
     "appId": "com.godsway.stockmanager",
