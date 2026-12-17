@@ -11,6 +11,12 @@ if ($LICENSE_CONFIG['client_id'] === 'dev') {
 
 $cacheFile = __DIR__ . '/../data/license_cache.json';
 
+// Allow forced cache bypass via ?force=1 (used by Retry button)
+$force = ($_GET['force'] ?? '') === '1';
+if ($force && file_exists($cacheFile)) {
+    unlink($cacheFile);
+}
+
 try {
     $ctx = stream_context_create(['http' => ['timeout' => 6]]);
     $raw = @file_get_contents($LICENSE_CONFIG['gist_url'], false, $ctx);

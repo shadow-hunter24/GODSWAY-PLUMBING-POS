@@ -1610,9 +1610,10 @@
   })();
 
   // ── License check ─────────────────────────────────────────
-  async function checkLicense() {
+  async function checkLicense(force) {
     try {
-      var res = await fetch('../api/license.php', { credentials: 'same-origin' });
+      var url = '../api/license.php' + (force ? '?force=1' : '');
+      var res = await fetch(url, { credentials: 'same-origin' });
       if (!res.ok) return true;
       var d = await res.json();
       if (d.active === false) {
@@ -1625,7 +1626,7 @@
   }
 
   document.getElementById('license-retry-btn').addEventListener('click', async function() {
-    var ok = await checkLicense();
+    var ok = await checkLicense(true); // force=1 clears cache
     if (ok) {
       document.getElementById('license-screen').style.display = 'none';
       checkAuth();

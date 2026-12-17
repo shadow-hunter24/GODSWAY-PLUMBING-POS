@@ -5764,9 +5764,10 @@ Tee 3&quot;, 14.00, 20"></textarea>
     }
 
     // Event listeners
-    async function checkLicense() {
+    async function checkLicense(force) {
       try {
-        const res = await fetch('api/license.php', { credentials: 'same-origin' });
+        var url = 'api/license.php' + (force ? '?force=1' : '');
+        const res = await fetch(url, { credentials: 'same-origin' });
         if (!res.ok) return true;
         const d = await res.json();
         if (d.active === false) {
@@ -5779,7 +5780,7 @@ Tee 3&quot;, 14.00, 20"></textarea>
     }
 
     async function retryLicense() {
-      const ok = await checkLicense();
+      const ok = await checkLicense(true); // force=1 clears cache
       if (ok) {
         const ls = document.getElementById('license-screen');
         ls.style.display = 'none';
