@@ -100,6 +100,21 @@ The shop owner can create estimates on his phone while the customer is at the sh
 4. Log in with the desktop user's credentials (same username/password as the desktop app)
 5. Estimates saved on the phone appear instantly in the desktop app's **Estimates** section
 
+### PWA Install (HTTPS) — `tailscale serve`
+Chrome on Android only offers "Add to Home screen" as a real app install when the page is served over **HTTPS**. Tailscale provides this with one command. Run once on the PC:
+
+```powershell
+tailscale serve --bg 8000
+```
+
+This automatically creates `https://shadow-hunter-1809.tailcde656.ts.net → http://127.0.0.1:8000` with a trusted Let's Encrypt certificate. After running it, the mobile URL for PWA install becomes:
+
+```
+https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
+```
+
+Open that HTTPS URL in Chrome on Android and use ⋮ → **Add to Home screen** to install the app with its icon (GW Stock). The command persists across reboots, so it only needs to be run once.
+
 ### Notes
 - As of this version the desktop app's PHP server listens on all interfaces (`0.0.0.0:8000`), which is what makes the page reachable over Tailscale
 - Tailscale itself restricts access to your tailnet: only devices signed into your tailnet can reach the server. Access is still protected by the app's login, so use the same credentials as the desktop

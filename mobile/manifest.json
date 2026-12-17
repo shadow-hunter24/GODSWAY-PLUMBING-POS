@@ -2,8 +2,8 @@
   "name": "God's Way Stock Manager",
   "short_name": "GW Stock",
   "description": "Estimate and Sale — God's Way Building & Plumbing Ltd",
-  "start_url": "/mobile/estimate.html",
-  "scope": "/mobile/",
+  "start_url": "estimate.html",
+  "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1a1a2e",
@@ -11,33 +11,45 @@
   "lang": "en",
   "icons": [
     {
-      "src": "../assets/logo.jpeg",
+      "src": "../assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/logo.jpeg",
+      "src": "../assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "../assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "categories": ["business", "productivity"],
   "shortcuts": [
     {
-      "name": "New Sale",
-      "short_name": "Sale",
-      "description": "Go directly to the Sale tab",
-      "url": "/mobile/estimate.html#sale",
-      "icons": [{ "src": "../assets/logo.jpeg", "sizes": "96x96", "type": "image/jpeg" }]
-    },
-    {
       "name": "New Estimate",
       "short_name": "Estimate",
       "description": "Go directly to the Estimate tab",
-      "url": "/mobile/estimate.html#estimate",
-      "icons": [{ "src": "../assets/logo.jpeg", "sizes": "96x96", "type": "image/jpeg" }]
+      "url": "estimate.html#estimate",
+      "icons": [{ "src": "../assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "New Sale",
+      "short_name": "Sale",
+      "description": "Go directly to the Sale tab",
+      "url": "estimate.html#sale",
+      "icons": [{ "src": "../assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

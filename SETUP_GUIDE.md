@@ -172,6 +172,22 @@ This makes the app open like a native app — full screen, no browser bar, just 
 
 > From now on, employees tap the icon to open the app — no need to type the URL.
 
+### Enable the Android install prompt (HTTPS — one-time setup on the PC)
+
+Chrome on Android only shows the full app install (icon, full screen, no browser bar) when the page is served over **HTTPS**. The plain `http://100.xx.xx.xx:8000/...` address still works for browsing, but the install prompt needs HTTPS. Tailscale provides it with one command. Run this **once** on the PC:
+
+```powershell
+tailscale serve --bg 8000
+```
+
+This automatically creates `https://shadow-hunter-1809.tailcde656.ts.net → http://127.0.0.1:8000` with a trusted Let's Encrypt certificate, and it persists across reboots. After running it, the mobile URL for PWA install becomes:
+
+```
+https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
+```
+
+Use that HTTPS URL in Chrome when doing the "Add to Home screen" steps above. On iPhone (Safari), install works over HTTP as well, but the HTTPS address also works there.
+
 ---
 
 ## 9. Daily Startup
@@ -238,6 +254,10 @@ DESKTOP APP
 
 MOBILE APP URL
   http://[PC Tailscale IP]:8000/mobile/estimate.html
+
+MOBILE APP URL (HTTPS — for Add to Home screen install)
+  https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
+  (enabled once on the PC with: tailscale serve --bg 8000)
 
 TAILSCALE AUTH KEY (for employee phones)
   Generated at: https://login.tailscale.com/admin/settings/keys

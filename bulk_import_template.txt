@@ -638,14 +638,3 @@ Knee Pads, 15.00, 3000
 Safety Goggles, 10.00, 3000
 Work Light LED, 35.00, 3000
 Torch LED, 15.00, 3000
-
-Format: Product Name, Price, Quantity
-- Product Name: Descriptive name for the item
-- Price: Unit selling price in GH₵
-- Quantity: Initial stock quantity (optional, defaults to 0)
-
-Examples:
-- With quantity: Pressure Pipe 3", 270.00, 50
-- Without quantity: Pressure Pipe 3", 270.00
-
-Note: Quantity is optional. If not provided, product will be created with 0 stock.

@@ -290,7 +290,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    show: false, // Don't show until ready
+    show: false,
+    center: true,
     title: "God's Way Building & Plumbing Ltd - Stock Management System",
     icon: path.join(__dirname, 'company-icon.ico'), // Use company icon
     webPreferences: { 
@@ -318,10 +319,20 @@ function createWindow() {
   
   mainWindow.webContents.on('did-finish-load', () => {
     console.log('Window loaded successfully');
-    closeSplash(); // Close splash when main window is ready
+    closeSplash();
     mainWindow.show();
-    mainWindow.focus(); // Ensure window has focus
+    mainWindow.focus();
   });
+
+  // Fallback: force show after 15s in case did-finish-load never fires
+  setTimeout(() => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
+      console.log('Fallback: forcing window show after timeout');
+      closeSplash();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  }, 15000);
 
   mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
     console.error('Failed to load:', errorCode, errorDescription);
