@@ -11,32 +11,34 @@ Nkawkaw — TEL: 0246 227 979 / 0246 227 981
 2. [First Login](#2-first-login)
 3. [Add Employee Accounts](#3-add-employee-accounts)
 4. [Install Tailscale on the PC](#4-install-tailscale-on-the-pc)
-5. [Generate an Auth Key for Employees](#5-generate-an-auth-key-for-employees)
-6. [Connect Employee Phones](#6-connect-employee-phones)
-7. [Access the Mobile App](#7-access-the-mobile-app)
-8. [Add Mobile App to Home Screen](#8-add-mobile-app-to-home-screen)
-9. [Daily Startup](#9-daily-startup)
-10. [Troubleshooting](#10-troubleshooting)
+5. [Enable HTTPS for Mobile (One-Time)](#5-enable-https-for-mobile-one-time)
+6. [Generate an Auth Key for Employees](#6-generate-an-auth-key-for-employees)
+7. [Connect Employee Phones](#7-connect-employee-phones)
+8. [Access the Mobile App](#8-access-the-mobile-app)
+9. [Install Mobile App on Home Screen (PWA)](#9-install-mobile-app-on-home-screen-pwa)
+10. [Daily Startup](#10-daily-startup)
+11. [Troubleshooting](#11-troubleshooting)
 
 ---
 
 ## 1. Install the Desktop App
 
-Two versions are available in the `desktop\dist\` folder:
+Two versions are available — download from the GitHub Releases page:
+**https://github.com/shadow-hunter24/GODSWAY-PLUMBING-POS/releases/latest**
 
 | File | When to use |
 |---|---|
-| `God's Way Stock Manager Setup 0.1.0.exe` | Standard install — creates desktop & Start Menu shortcuts |
-| `God's Way Stock Manager-0.1.0-portable.exe` | No install needed — run directly from any folder or USB |
+| `Gods_Way_Stock_Manager_Setup_0.1.0.exe` | Standard install — creates desktop & Start Menu shortcuts |
+| `God.s_Way_Stock_Manager-0.1.0-portable.exe` | No install needed — run directly from any folder or USB |
 
 **To install:**
 
-1. Double-click `God's Way Stock Manager Setup 0.1.0.exe`
+1. Double-click the Setup file
 2. Click **Next** through the installer steps
 3. Click **Install**
 4. Once complete, a shortcut appears on the desktop — double-click it to launch
 
-> **Note:** Windows may show a SmartScreen warning ("Windows protected your PC"). Click **More info** → **Run anyway**. This is normal for apps that are not from the Microsoft Store.
+> **Note:** Windows may show a SmartScreen warning ("Windows protected your PC"). Click **More info** → **Run anyway**. This is normal for apps not from the Microsoft Store.
 
 ---
 
@@ -70,19 +72,41 @@ Each employee needs their own account. Do this before handing out phones.
 
 ## 4. Install Tailscale on the PC
 
-Tailscale creates a private network between the PC and employee phones so they can reach the system from anywhere — even on mobile data.
+Tailscale creates a private network between the PC and employee phones so they can reach the system from anywhere — even on mobile data, no same Wi-Fi required.
 
 1. Go to **https://tailscale.com/download/windows**
 2. Download and run the Windows installer
 3. Click **Sign up** and create a free Tailscale account (use your business email)
 4. After signing in, Tailscale connects automatically — you will see a Tailscale icon in the system tray (bottom-right of the taskbar)
-5. Click the tray icon — note your **machine IP address** (looks like `100.xx.xx.xx`) — this is your PC's Tailscale address
+5. Click the tray icon — note your **machine name** (looks like `shadow-hunter-1809.tailcde656.ts.net`) and **IP address** (looks like `100.xx.xx.xx`)
 
-> The PC's Tailscale IP stays the same as long as you use the same account. Write it down.
+> Write down both — you'll need them for the mobile app URL.
 
 ---
 
-## 5. Generate an Auth Key for Employees
+## 5. Enable HTTPS for Mobile (One-Time)
+
+Chrome on Android requires HTTPS to show the proper **Install App** prompt. Run this **once** in PowerShell on the PC:
+
+```powershell
+& "C:\Program Files\Tailscale\tailscale.exe" serve --bg 8000
+```
+
+This automatically creates a trusted HTTPS tunnel:
+```
+https://[your-machine-name].ts.net → http://127.0.0.1:8000
+```
+
+For example:
+```
+https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
+```
+
+> This persists across PC reboots — you only run it once ever. To stop it later: `tailscale serve --https=443 off`
+
+---
+
+## 6. Generate an Auth Key for Employees
 
 An auth key lets employees connect their phones to your Tailscale network without needing your account password.
 
@@ -90,156 +114,168 @@ An auth key lets employees connect their phones to your Tailscale network withou
 2. Click **Generate auth key**
 3. Set the following options:
    - ✅ **Reusable** — all employees use the same key
-   - ✅ **No expiry** (or set a long expiry like 1 year) — so it doesn't stop working
+   - ✅ **No expiry** (or set a long expiry like 1 year)
    - **Ephemeral: OFF** — devices stay registered permanently
    - **Tags** — leave empty
 4. Click **Generate key**
 5. **Copy the key** — it looks like `tskey-auth-kxxxxxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`
 
-> ⚠️ This key is shown only once. Save it somewhere safe (e.g. a note on your phone or a printed slip).
+> ⚠️ This key is shown only once. Save it somewhere safe — a note on your phone or a printed slip.
 
 ---
 
-## 6. Connect Employee Phones
+## 7. Connect Employee Phones
 
-Each employee does this once on their phone:
+Each employee does this **once** on their phone:
 
 ### Android
 
-1. Go to the **Play Store** and search for **Tailscale** — install it (it's free)
-2. Open Tailscale
-3. Tap **Sign in**
-4. Tap **Sign in with auth key** (at the bottom of the screen)
-5. Paste the auth key you generated in Step 5
-6. Tap **Connect**
-7. Accept the VPN permission prompt — tap **OK**
-8. Tailscale is now connected (green icon in the notification bar)
+1. Go to the **Play Store** → search **Tailscale** → install (free)
+2. Open Tailscale → tap **Sign in**
+3. Tap **Sign in with auth key** (at the bottom)
+4. Paste the auth key → tap **Connect**
+5. Accept the VPN permission prompt → tap **OK**
+6. Tailscale is now connected (green icon in the notification bar)
 
 ### iPhone
 
-1. Go to the **App Store** and search for **Tailscale** — install it
-2. Open Tailscale
-3. Tap **Sign in**
-4. Tap **Use auth key**
-5. Paste the auth key
-6. Tap **Continue**
-7. Accept the VPN permission — tap **Allow**
-8. Tailscale is now connected
+1. Go to the **App Store** → search **Tailscale** → install
+2. Open Tailscale → tap **Sign in**
+3. Tap **Use auth key** → paste the key → tap **Continue**
+4. Accept the VPN permission → tap **Allow**
+5. Tailscale is now connected
 
 > Employees do **not** need a Tailscale account. The auth key is all they need.
 
 ---
 
-## 7. Access the Mobile App
+## 8. Access the Mobile App
 
-Once Tailscale is connected on the phone and the desktop app is running on the PC:
+Once Tailscale is connected on the phone and the desktop app is running:
 
-1. Open **Chrome** (Android) or **Safari** (iPhone) on the phone
-2. Go to:
-
-```
-http://100.xx.xx.xx:8000/mobile/estimate.html
-```
-
-> Replace `100.xx.xx.xx` with your actual PC Tailscale IP from Step 4.
-
-3. Log in with the employee's username and password (created in Step 3)
-4. The app opens with two tabs — **Estimate** and **Sale**
-
-> **Bookmark this URL** in the browser so employees don't have to type it every time.
-
----
-
-## 8. Add Mobile App to Home Screen
-
-This makes the app open like a native app — full screen, no browser bar, just like installing from the Play Store.
-
-### Android (Chrome)
-
-1. Open the app URL in Chrome
-2. Tap the **⋮ menu** (three dots, top right)
-3. Tap **Add to Home screen**
-4. Tap **Add**
-5. The **GW Stock** icon appears on the home screen
-
-### iPhone (Safari)
-
-1. Open the app URL in Safari
-2. Tap the **Share button** (box with arrow, bottom of screen)
-3. Tap **Add to Home Screen**
-4. Tap **Add**
-5. The **GW Stock** icon appears on the home screen
-
-> From now on, employees tap the icon to open the app — no need to type the URL.
-
-### Enable the Android install prompt (HTTPS — one-time setup on the PC)
-
-Chrome on Android only shows the full app install (icon, full screen, no browser bar) when the page is served over **HTTPS**. The plain `http://100.xx.xx.xx:8000/...` address still works for browsing, but the install prompt needs HTTPS. Tailscale provides it with one command. Run this **once** on the PC:
-
-```powershell
-tailscale serve --bg 8000
-```
-
-This automatically creates `https://shadow-hunter-1809.tailcde656.ts.net → http://127.0.0.1:8000` with a trusted Let's Encrypt certificate, and it persists across reboots. After running it, the mobile URL for PWA install becomes:
-
+**Primary URL (HTTPS — use this):**
 ```
 https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
 ```
 
-Use that HTTPS URL in Chrome when doing the "Add to Home screen" steps above. On iPhone (Safari), install works over HTTP as well, but the HTTPS address also works there.
+**Fallback URL (HTTP — if HTTPS not set up yet):**
+```
+http://100.69.188.68:8000/mobile/estimate.html
+```
+
+> Replace with your actual machine name and IP. The HTTPS URL is preferred — it enables proper PWA install and is more secure.
+
+1. Open **Chrome** (Android) or **Safari** (iPhone) on the phone
+2. Go to the HTTPS URL above
+3. Log in with the employee's username and password
+4. The app opens with two tabs — **Estimate** and **Sale**
 
 ---
 
-## 9. Daily Startup
+## 9. Install Mobile App on Home Screen (PWA)
 
-For the mobile app to work, the desktop app must be running on the PC. Follow this routine every morning:
+Installing the app means staff tap an icon — no browser, no typing URLs, full screen like a real app.
+
+### Android (Chrome) — Recommended
+
+1. Open Chrome and go to the **HTTPS URL** (Step 8)
+2. Log in
+3. Tap the **⋮ menu** (three dots, top right)
+4. Tap **Install app** (shows the God's Way icon and "GW Stock")
+5. Tap **Install**
+6. The **GW Stock** icon with the God's Way logo appears on the home screen
+
+> If you see "Add to Home screen" instead of "Install app" — make sure you are using the HTTPS URL, not HTTP.
+
+**Shortcut tip:** Long-press the GW Stock icon on the home screen to see two shortcuts — **New Estimate** and **New Sale** — that jump straight to the right tab.
+
+### iPhone (Safari)
+
+1. Open Safari and go to the HTTPS or HTTP URL
+2. Log in
+3. Tap the **Share button** (box with arrow at the bottom)
+4. Tap **Add to Home Screen**
+5. Tap **Add**
+6. The **GW Stock** icon appears on the home screen
+
+### If the icon shows the wrong logo (cache issue)
+
+If the app was previously installed with an old icon:
+1. Uninstall the old icon from the home screen
+2. In Chrome → Settings → Privacy → **Clear browsing data** → tick **Cached images and files** → Clear
+3. Reopen the HTTPS URL and reinstall
+
+---
+
+## 10. Daily Startup
+
+For the mobile app to work, the desktop app must be running. Follow this every morning:
 
 1. **Turn on the shop PC**
-2. **Double-click the God's Way Stock Manager icon** on the desktop — wait for it to load fully
-3. Employees can now open the mobile app on their phones as long as:
-   - Tailscale is connected on their phone (check the green Tailscale icon in the notification bar)
-   - The desktop app is running on the PC
+2. **Double-click the God's Way Stock Manager icon** — wait for it to load fully
+3. Employees open the **GW Stock** app icon on their phones
 
-> At the end of the day, you can close the desktop app. The mobile app will stop working until it is opened again.
+Employees need:
+- Tailscale connected (green icon in notification bar)
+- The GW Stock app icon (or open the browser URL)
+
+> At the end of the day, you can close the desktop app. Mobile stops working until it's reopened.
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 ### Mobile app shows "Cannot connect" or won't load
 
-- Check that the **desktop app is running** on the PC
-- Check that **Tailscale is connected** on the phone (green icon in notification bar — not just installed)
-- Make sure both the PC and phone are on the **same Tailscale account** (or using the auth key from the same account)
-- Try opening the URL in the browser manually: `http://100.xx.xx.xx:8000/mobile/estimate.html`
+- Check the **desktop app is running** on the PC
+- Check **Tailscale is connected** on the phone (green icon — not just installed)
+- Try the HTTP fallback: `http://100.69.188.68:8000/mobile/estimate.html`
+- Restart Tailscale on the phone
+
+### "Install app" not showing on Android
+
+- Make sure you are using the **HTTPS URL** (`https://shadow-hunter-1809...`)
+- Run `tailscale serve --bg 8000` on the PC if you haven't already (Step 5)
+- Use Chrome, not another browser
+
+### Wrong icon showing after install
+
+- Uninstall the PWA from the home screen
+- Clear Chrome cache: Chrome → Settings → Privacy → Clear browsing data → Cached images and files
+- Reinstall from the HTTPS URL
 
 ### "Invalid username or password" on the phone
 
-- Double-check the username and password — usernames are case-sensitive
+- Usernames are case-sensitive
 - Ask the admin to reset the password from the desktop app (Users section)
 
-### Desktop app doesn't start / blank screen
+### Desktop app doesn't open / blank screen
 
-- Wait 10–15 seconds for PHP to start in the background
-- If it stays blank, close and reopen the app
-- Check that XAMPP is not already running on port 8000 (it conflicts) — close XAMPP before opening the stock manager
+- Wait 15–20 seconds for PHP to start
+- Press **Ctrl+R** to refresh if the window is blank
+- Make sure XAMPP is not running on port 8000 — close it first
 
 ### Tailscale disconnects on the phone
 
-- Tailscale may disconnect when the phone has been idle for a long time — tap the Tailscale icon and reconnect
-- On Android, go to Tailscale Settings → enable **Run in background** to keep it always connected
-- On iPhone, Tailscale reconnects automatically when you open the app
+- Android: Tailscale Settings → enable **Run in background**
+- iPhone: reconnects automatically when you open the app
+- If still disconnecting: reinstall Tailscale on the phone
 
-### Can't find the Tailscale IP
+### Can't find the Tailscale machine name or IP
 
-- Open Tailscale on the PC (system tray icon) — your IP is shown at the top
-- Or go to **https://login.tailscale.com/admin/machines** — your PC is listed there with its IP
+- Open Tailscale on the PC (system tray icon)
+- Or go to **https://login.tailscale.com/admin/machines**
 
 ### Auth key expired or stopped working
 
-- Go to **https://login.tailscale.com/admin/settings/keys**
-- Generate a new key and distribute it to employees
-- Employees repeat Step 6 with the new key
+- Go to **https://login.tailscale.com/admin/settings/keys** → generate a new key
+- Employees repeat Step 7 with the new key
+
+### License screen appears (app locked)
+
+- The software license has been deactivated
+- Contact your software vendor to reactivate
+- Once reactivated, tap **Retry** on the lock screen or refresh the app
 
 ---
 
@@ -250,29 +286,37 @@ Print this and keep it at the counter.
 ```
 DESKTOP APP
   Default admin login:   admin / Admin@123
-  Change password at:    Users → Edit
+  Change password:       Users → Edit
 
-MOBILE APP URL
-  http://[PC Tailscale IP]:8000/mobile/estimate.html
-
-MOBILE APP URL (HTTPS — for Add to Home screen install)
+MOBILE APP — PRIMARY URL (HTTPS)
   https://shadow-hunter-1809.tailcde656.ts.net/mobile/estimate.html
-  (enabled once on the PC with: tailscale serve --bg 8000)
+
+MOBILE APP — FALLBACK URL (HTTP)
+  http://100.69.188.68:8000/mobile/estimate.html
+
+ENABLE HTTPS (run once on PC):
+  tailscale serve --bg 8000
 
 TAILSCALE AUTH KEY (for employee phones)
   Generated at: https://login.tailscale.com/admin/settings/keys
   Key: _______________________________________________
 
-PC TAILSCALE IP
-  _______________________________________________
+PC TAILSCALE IP:   100.69.188.68
+PC TAILSCALE NAME: shadow-hunter-1809.tailcde656.ts.net
 
 DAILY CHECKLIST
   □ Turn on PC
   □ Open God's Way Stock Manager app
   □ Tailscale connected on employee phones (green icon)
   □ Ready to sell
+
+MANAGE LICENSE
+  Gist: https://gist.github.com/shadow-hunter24/1fd75b1595996b2413cf3ff21552be43
+  Client ID: godsway-nkawkaw
+  Set active: false to lock, true to unlock
 ```
 
 ---
 
 *God's Way Building & Plumbing Ltd — Stock Management System v0.1.0*
+*Last updated: December 2026*
