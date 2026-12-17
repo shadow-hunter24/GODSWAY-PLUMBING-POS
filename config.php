@@ -13,3 +13,10 @@ $DB_CONFIG = [
     'pass' => '',
     'charset' => 'utf8mb4',
 ];
+
+$LICENSE_CONFIG = [
+    'client_id'   => 'dev',
+    'gist_url'    => 'https://gist.githubusercontent.com/shadow-hunter24/1fd75b1595996b2413cf3ff21552be43/raw/license.json',
+    'cache_hours' => 1,
+    'grace_hours' => 72,
+];

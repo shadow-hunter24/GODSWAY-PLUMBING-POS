@@ -351,6 +351,16 @@
   </style>
 </head>
 <body>
+  <!-- License Lock Screen -->
+  <div id="license-screen" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9999; background:rgba(0,0,0,0.92); align-items:center; justify-content:center;">
+    <div style="background:#1a1a2e; border:2px solid #c0392b; border-radius:1rem; padding:3rem 2.5rem; text-align:center; max-width:420px; width:90%; box-shadow:0 0 40px rgba(192,57,43,0.4);">
+      <div style="font-size:4rem; margin-bottom:1rem;">🔒</div>
+      <h2 style="color:#e74c3c; font-weight:700; margin-bottom:1rem;">License Inactive</h2>
+      <p style="color:#ecf0f1; font-size:1rem; margin-bottom:2rem;">This software license is inactive. Please contact your software vendor.</p>
+      <button onclick="retryLicense()" style="background:#c0392b; color:white; border:none; border-radius:0.5rem; padding:0.75rem 2rem; font-size:1rem; font-weight:600; cursor:pointer;">Retry</button>
+    </div>
+  </div>
+
   <!-- Login Screen -->
   <div id="login-screen" class="login-body">
     <div class="login-card">
@@ -5754,7 +5764,30 @@ Tee 3&quot;, 14.00, 20"></textarea>
     }
 
     // Event listeners
-    document.addEventListener('DOMContentLoaded', function() {
+    async function checkLicense() {
+      try {
+        const res = await fetch('api/license.php', { credentials: 'same-origin' });
+        if (!res.ok) return true;
+        const d = await res.json();
+        if (d.active === false) {
+          const ls = document.getElementById('license-screen');
+          ls.style.display = 'flex';
+          return false;
+        }
+        return true;
+      } catch(e) { return true; }
+    }
+
+    async function retryLicense() {
+      const ok = await checkLicense();
+      if (ok) {
+        const ls = document.getElementById('license-screen');
+        ls.style.display = 'none';
+        checkAuth();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
       // CRITICAL FIX for Electron input focus issues
       // This prevents input fields from becoming inactive after the app runs for a while
       
@@ -5889,7 +5922,10 @@ Tee 3&quot;, 14.00, 20"></textarea>
       // ── end HCI helpers ─────────────────────────────────────────
 
       // Check authentication on page load
+      const licenseOk = await checkLicense();
+      if (!licenseOk) return;
       checkAuth();
+      setInterval(checkLicense, 5 * 60 * 1000);
       
       // Login form
       document.getElementById('form-login').addEventListener('submit', async function(e) {
