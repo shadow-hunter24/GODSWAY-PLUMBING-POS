@@ -1636,7 +1636,7 @@
   checkLicense().then(function(ok) {
     if (!ok) return;
     checkAuth();
-    setInterval(checkLicense, 5 * 60 * 1000);
+    setInterval(checkLicense, 30 * 1000);
   });
 
   // ── Tab switching ─────────────────────────────────────────

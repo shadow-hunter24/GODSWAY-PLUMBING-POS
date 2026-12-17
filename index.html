@@ -5925,7 +5925,7 @@ Tee 3&quot;, 14.00, 20"></textarea>
       const licenseOk = await checkLicense();
       if (!licenseOk) return;
       checkAuth();
-      setInterval(checkLicense, 5 * 60 * 1000);
+      setInterval(checkLicense, 30 * 1000);
       
       // Login form
       document.getElementById('form-login').addEventListener('submit', async function(e) {
