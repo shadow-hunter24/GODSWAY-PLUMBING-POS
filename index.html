@@ -5922,11 +5922,11 @@ Tee 3&quot;, 14.00, 20"></textarea>
       });
       // ── end HCI helpers ─────────────────────────────────────────
 
-      // Check authentication on page load
-      const licenseOk = await checkLicense();
+      // Check authentication on page load — always force fresh from Gist
+      const licenseOk = await checkLicense(true);
       if (!licenseOk) return;
       checkAuth();
-      setInterval(checkLicense, 30 * 1000);
+      setInterval(function() { checkLicense(true); }, 30 * 1000);
       
       // Login form
       document.getElementById('form-login').addEventListener('submit', async function(e) {
